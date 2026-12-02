@@ -37,17 +37,17 @@ git 提交/推送、重定向写文件、安装依赖等常见写操作会被拒
 ## 3. 安装
 
 前置条件：DSH `^0.2.2-rc.5`；profile 已装 `@deepseek-ai/dsh-base`（提供 Agent Teams 的持久会话存储与 `spawn` / `fork` provider）；
-已配置 `@gitea` npm registry 或持有本地 tarball；`pnpm` 可用。
+已用 GitHub Packages（`https://npm.pkg.github.com`）认证或持有本地 tarball；`pnpm` 可用。
 
 ```bash
-dsh plugin --profile <PROFILE> add @gitea/formation-mode
+dsh plugin --profile <PROFILE> add @smartkitme/formation-mode
 ```
 
 源码检出、`dsh` 不在 PATH 时：
 
 ```bash
 cd /path/to/deepseek-harness
-node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @gitea/formation-mode
+node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @smartkitme/formation-mode
 ```
 
 安装后重启 DSH（bundle 成员变更不热加载），新建会话，在推理模式选择器里选「能力类专家团」。
@@ -97,7 +97,7 @@ formation-mode/
 
 ## 8. 兼容与迁移
 
-- **包名/preset id**：`@gitea/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
+- **包名/preset id**：`@smartkitme/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
   显示名为「能力类专家团」。
 - **旧岗位名**：v2 不再保留映射；旧任务书/旧会话请改用类实例名
   （`analyst-*` / `builder-*` / `verifier` / `reviewer*` / `writer`）。
@@ -117,7 +117,7 @@ formation-mode/
 
 ```bash
 # 1. 已作为普通依赖装入
-grep -n '"@gitea/formation-mode"' "$DSH_HOME/profiles/<PROFILE>/package.json"
+grep -n '"@smartkitme/formation-mode"' "$DSH_HOME/profiles/<PROFILE>/package.json"
 
 # 2. 配置层能组合出 preset 与 Team 行（Team 行来自 dsh-base / dsh-web-app）
 cd /path/to/deepseek-harness
@@ -125,7 +125,7 @@ node --import tsx/esm apps/cli/src/bin.ts --profile <PROFILE> --dump-config \
   | grep -nE 'preset-formation-mode|agent-team|tool-agent-team|ui-agent-team'
 
 # 3. 7 张类卡随包安装
-ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@gitea/formation-mode/skills/formation-mode/classes" | wc -l  # 7
+ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@smartkitme/formation-mode/skills/formation-mode/classes" | wc -l  # 7
 ```
 
 重启 DSH、新建会话后：
@@ -141,13 +141,16 @@ ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@gitea/formation-mode/skills/forma
 
 ```bash
 # 仓库根
-pnpm check
-pnpm test:formation-mode
+npm test
 
-# 发布（在插件目录内）
-npm version minor --tag-version-prefix "@gitea/formation-mode@"
+# 发布到 GitHub Packages（在插件目录内）
+npm version minor --tag-version-prefix "@smartkitme/formation-mode@"
 npm publish
 ```
+
+发布到 GitHub Packages 需要仓库根的 `.npmrc` 提供作用域 registry 与凭据
+（`//npm.pkg.github.com/:_authToken` 用带 `write:packages` 的 GitHub token，例如 `gh auth token`）。
+仓库内 `.npmrc` 只登记 `@smartkitme:registry`，token 由环境变量或用户级 `.npmrc` 提供，不随包分发。
 
 `package.json` 的 `files` 只放行 `cordis.patch.yml`、`lead-guard.js`、`team-mode.js` 与 `skills`；
 `tests/` 仅在源码仓库，不随 npm 包发布。

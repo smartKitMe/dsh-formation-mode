@@ -124,7 +124,7 @@ test('patch 引用的本包模块都在 files 白名单内', async () => {
   const manifest = JSON.parse(await read('package.json'))
   const patch = await read('cordis.patch.yml')
   const files = manifest.files ?? []
-  const refs = [...patch.matchAll(/@gitea\/formation-mode\/([A-Za-z0-9_./-]+)/g)]
+  const refs = [...patch.matchAll(/@smartkitme\/formation-mode\/([A-Za-z0-9_./-]+)/g)]
     .map(match => match[1])
     .filter(path => path !== 'package.json')
   assert.ok(refs.length > 0, 'patch 应引用本包模块')
