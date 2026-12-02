@@ -1,12 +1,16 @@
 {
-  "name": "@gitea/formation-mode",
+  "name": "@smartkitme/formation-mode",
   "version": "2.1.0",
   "description": "通用 6 能力类 Agent Teams preset（Lead + analyst/builder/verifier/reviewer/writer/researcher）",
   "type": "module",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+ssh://gitea@git-ssh.hackereye99.top/YD/agent-team.git"
+    "url": "git+https://github.com/smartKitMe/dsh-formation-mode.git"
+  },
+  "homepage": "https://github.com/smartKitMe/dsh-formation-mode#readme",
+  "bugs": {
+    "url": "https://github.com/smartKitMe/dsh-formation-mode/issues"
   },
   "keywords": [
     "dsh",
@@ -30,7 +34,7 @@
   ],
   "publishConfig": {
     "access": "public",
-    "registry": "https://gitea.hackereye99.top/api/packages/YD/npm/"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "test": "node --test tests/*.test.js"
