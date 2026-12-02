@@ -1,5 +1,5 @@
 {
-  "name": "@gitea/shield-agent-team",
+  "name": "@gitea/formation-mode",
   "version": "2.1.0",
   "description": "通用 6 能力类 Agent Teams preset（Lead + analyst/builder/verifier/reviewer/writer/researcher）",
   "type": "module",

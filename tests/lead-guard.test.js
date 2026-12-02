@@ -34,7 +34,7 @@ test('只读白名单不含写工具', () => {
 })
 
 test('7 张类卡齐全', async () => {
-  const dir = new URL('../skills/shield-agent-team/classes/', import.meta.url)
+  const dir = new URL('../skills/formation-mode/classes/', import.meta.url)
   const files = (await readdir(dir)).filter(file => file.endsWith('.md')).sort()
   assert.deepEqual(files, ['analyst.md', 'builder.md', 'lead.md', 'researcher.md', 'reviewer.md', 'verifier.md', 'writer.md'])
 
@@ -45,12 +45,12 @@ test('7 张类卡齐全', async () => {
 })
 
 test('roles 目录已移除', async () => {
-  const dir = new URL('../skills/shield-agent-team/roles/', import.meta.url)
+  const dir = new URL('../skills/formation-mode/roles/', import.meta.url)
   await assert.rejects(readdir(dir))
 })
 
 test('领域资产已移除', async () => {
-  const base = new URL('../skills/shield-agent-team/', import.meta.url)
+  const base = new URL('../skills/formation-mode/', import.meta.url)
   await assert.rejects(readdir(new URL('goal-loop.md', base)))
   await assert.rejects(readdir(new URL('templates/', base)))
 })

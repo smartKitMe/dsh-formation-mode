@@ -18,13 +18,13 @@ const shippedFiles = [
   'lead-guard.js',
   'team-mode.js',
   'README.md',
-  'skills/shield-agent-team/SKILL.md',
-  'skills/shield-agent-team/classes/analyst.md',
-  'skills/shield-agent-team/classes/builder.md',
-  'skills/shield-agent-team/classes/lead.md',
-  'skills/shield-agent-team/classes/reviewer.md',
-  'skills/shield-agent-team/classes/verifier.md',
-  'skills/shield-agent-team/classes/writer.md',
+  'skills/formation-mode/SKILL.md',
+  'skills/formation-mode/classes/analyst.md',
+  'skills/formation-mode/classes/builder.md',
+  'skills/formation-mode/classes/lead.md',
+  'skills/formation-mode/classes/reviewer.md',
+  'skills/formation-mode/classes/verifier.md',
+  'skills/formation-mode/classes/writer.md',
 ]
 
 const read = path => readFile(new URL(path, root), 'utf8')
@@ -62,9 +62,9 @@ test('所有 teammate 禁用派生与文件卡片工具，网页工具只开给 
 test('类卡与 persona / SKILL / README 的类表一致', async () => {
   const [patch, skill, readme, cards] = await Promise.all([
     read('cordis.patch.yml'),
-    read('skills/shield-agent-team/SKILL.md'),
+    read('skills/formation-mode/SKILL.md'),
     read('README.md'),
-    readdir(new URL('skills/shield-agent-team/classes/', root)),
+    readdir(new URL('skills/formation-mode/classes/', root)),
   ])
   assert.deepEqual(cards.filter(file => file.endsWith('.md')).sort(), [
     'analyst.md', 'builder.md', 'lead.md', 'researcher.md', 'reviewer.md', 'verifier.md', 'writer.md',
@@ -79,7 +79,7 @@ test('类卡与 persona / SKILL / README 的类表一致', async () => {
 
 test('persona 指向技能手册并保留身份分派', async () => {
   const patch = await read('cordis.patch.yml')
-  assert.ok(patch.includes("skill('shield-agent-team')"), 'persona 应要求主控加载技能手册')
+  assert.ok(patch.includes("skill('formation-mode')"), 'persona 应要求主控加载技能手册')
   assert.ok(patch.includes('身份分派'), 'persona 应保留身份分派')
   for (const section of ['第 5 节', '第 6 节', '第 8 节']) {
     assert.ok(patch.includes(section), `persona 缺少对技能手册${section}的引用`)
@@ -106,7 +106,7 @@ test('压缩参数为评审证据保留余量', async () => {
 test('不再残留旧引用与内部备份路径', async () => {
   for (const file of shippedFiles) {
     const text = await read(file)
-    for (const stale of ['§8.8', '/tmp/shield-agent-team-', '不执行 git 提交']) {
+    for (const stale of ['§8.8', '/tmp/formation-mode-', '不执行 git 提交']) {
       assert.equal(text.includes(stale), false, `${file} 仍包含过期内容：${stale}`)
     }
   }
@@ -124,7 +124,7 @@ test('patch 引用的本包模块都在 files 白名单内', async () => {
   const manifest = JSON.parse(await read('package.json'))
   const patch = await read('cordis.patch.yml')
   const files = manifest.files ?? []
-  const refs = [...patch.matchAll(/@gitea\/shield-agent-team\/([A-Za-z0-9_./-]+)/g)]
+  const refs = [...patch.matchAll(/@gitea\/formation-mode\/([A-Za-z0-9_./-]+)/g)]
     .map(match => match[1])
     .filter(path => path !== 'package.json')
   assert.ok(refs.length > 0, 'patch 应引用本包模块')

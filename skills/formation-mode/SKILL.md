@@ -1,5 +1,5 @@
 ---
-name: shield-agent-team
+name: formation-mode
 description: >-
   Generic 6-class Agent Teams preset: a Lead plus analyst / builder / verifier / reviewer / writer / researcher.
   Use when a task benefits from convergent, independently verified multi-agent work; exploratory requests can
