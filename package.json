@@ -1,0 +1,38 @@
+{
+  "name": "@gitea/shield-agent-team",
+  "version": "2.1.0",
+  "description": "通用 6 能力类 Agent Teams preset（Lead + analyst/builder/verifier/reviewer/writer/researcher）",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://gitea@git-ssh.hackereye99.top/YD/agent-team.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-bundle",
+    "agent-preset",
+    "agent-team"
+  ],
+  "engines": {
+    "dsh": "^0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "cordis.patch.yml",
+    "lead-guard.js",
+    "team-mode.js",
+    "skills"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://gitea.hackereye99.top/api/packages/YD/npm/"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

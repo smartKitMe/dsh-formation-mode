@@ -1,0 +1,168 @@
+# shield-agent-team（通用 6 能力类 Agent Teams preset）
+
+一个 **DSH bundle**：把 Agent Teams 收敛成 6 个 teammate 能力类 + Lead，用于通用多智能体协作。
+本 preset **不内置项目领域知识**：组件、命令、契约、目录、质量门禁由目标仓库的
+`AGENTS.md` / `README` / CI / 代码和任务书提供；探索类需求可由 `researcher` 检索外部公开资料补充。
+
+> `shield-agent-team` 是历史包名/preset id（为兼容旧 profile 保留）；界面显示名为「能力类专家团」。
+> 它不再是领域组件专家团：没有组件清单、没有角色卡、没有客户文档模板、没有固定的计划目录。
+
+## 1. 它做什么
+
+- 把任务收敛成一页基线（核心问题、成功判据、边界、Non-goals、风险档）。
+- 按影响面选类：`analyst` / `builder` / `verifier` / `reviewer` / `writer` / `researcher`。
+- 探索类需求（外部事实、技术选型、标准/版本兼容性）先派 `researcher-*` 做带来源的网络检索，再收敛方案。
+- 用共享任务板记录派工与依赖，用消息通道回收结论，用独立 reviewer 做证据评审。
+- 不预设团队规模：低风险 2 人，中风险 3–4 人，高风险 4–5 人；单 agent 能完成就不组队。
+
+## 2. 能力类
+
+| 类 | 实例名 | 写权限 | 类卡 | 用途 |
+|---|---|---|---|---|
+| Lead | `lead`（本会话） | 工件 | `skills/shield-agent-team/classes/lead.md` | 收敛、分诊、路由、任务板、集成、验收 |
+| Analyst | `analyst-impact` / `analyst-contract` / `analyst-boundary` | **否** | `skills/shield-agent-team/classes/analyst.md` | 只读调查：影响面/契约/风险/边界 |
+| Builder | `builder-<domain>` | 是（仅任务书写域） | `skills/shield-agent-team/classes/builder.md` | 领域实现、测试、证据 |
+| Verifier | `verifier` | **否** | `skills/shield-agent-team/classes/verifier.md` | 只读取证：跑命令、收退出码/输出 |
+| Reviewer | `reviewer` / `reviewer-retro` | **否** | `skills/shield-agent-team/classes/reviewer.md` | 独立评审；复盘模式 |
+| Writer | `writer` | 是（仅任务书指定文档） | `skills/shield-agent-team/classes/writer.md` | 把已核实事实写成文档/报告 |
+| Researcher | `researcher-<主题>` | **否** | `skills/shield-agent-team/classes/researcher.md` | 只读检索外部公开资料：结论带 URL/摘录/访问时间 |
+
+权限由 `lead-guard.js` 按名字第一段判定：`builder` / `writer` 可写；`analyst` / `verifier` / `reviewer` /
+`researcher` 只读；未知类 fail-closed。v2 不再保留旧岗位名映射，旧任务书请改用类实例名。
+只读类由工具白名单（无 `write` / `edit` / `apply_patch`）与 `tools.guard` 命令守卫双重限制：
+git 提交/推送、重定向写文件、安装依赖等常见写操作会被拒绝；只有 `researcher` 额外拿到 `web_search` /
+`web_fetch`，其它 teammate 调用网页工具会被拒绝。shell 仍可能被 `bash -c` 等动态代码绕过，
+主控必须在只读成员返回后复核 `git status` / `git diff`。所有 teammate 还被禁止派生子代理、展示文件卡片。
+
+## 3. 安装
+
+前置条件：DSH `^0.2.2-rc.5`；profile 已装 `@deepseek-ai/dsh-base`（提供 Agent Teams 的持久会话存储与 `spawn` / `fork` provider）；
+已配置 `@gitea` npm registry 或持有本地 tarball；`pnpm` 可用。
+
+```bash
+dsh plugin --profile <PROFILE> add @gitea/shield-agent-team
+```
+
+源码检出、`dsh` 不在 PATH 时：
+
+```bash
+cd /path/to/deepseek-harness
+node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @gitea/shield-agent-team
+```
+
+安装后重启 DSH（bundle 成员变更不热加载），新建会话，在推理模式选择器里选「能力类专家团」。
+
+## 4. 使用
+
+- 直接描述任务；主控会先写收敛基线、分诊，再决定派几个 teammate。
+- 需要独立评审时，明确说「要独立 reviewer 复核」；默认中/高风险任务会走 reviewer。
+- 任务书由主控生成；如果人类直接指定，至少给：目标、范围/写域、验收判据、产物路径。
+- 不要要求主控「按组件派 8 个专家」；本 preset 没有组件清单，按影响面选类即可。
+
+## 5. 任务书六要素
+
+主控派遣 teammate 时必须在任务书里写明：
+
+1. 类卡路径：`<SKILL_DIR>/classes/<class>.md`（要求先完整读取）。
+2. 仓库文档路径：目标仓库的 `AGENTS.md` / `README` / 相关 CI / 代码入口。
+3. 需求/范围：核心问题、允许改动的路径/写域、明确不做的事。
+4. 验收判据：可执行命令或可核对结果。
+5. 产物路径：`<ARTIFACT_DIR>/...`（由主控指定，不假设固定目录）。
+6. 回报方式：`send_message({agent:"lead", ...})`；只读类只回报结论、由主控落盘；verifier 可写证据目录。
+
+## 6. 领域知识放哪里
+
+本 preset 不含领域知识。按以下优先级取事实：
+
+1. 目标仓库的 `AGENTS.md` / `README` / `docs/` / CI 配置；
+2. 代码、配置、测试、日志、部署记录；
+3. 任务书明确指定的材料。
+
+如果项目文档缺失或过时，由主控登记「文档缺口」并交人类决定是否补文档；**不要**把领域知识重新写回 preset。
+
+## 7. 包结构
+
+```text
+shield-agent-team/
+├── package.json               # dsh.bundle.patch + npm 发布清单
+├── cordis.patch.yml           # preset 声明（Team 运行时行由 dsh-base / dsh-web-app 提供）
+├── lead-guard.js              # 按能力类限制写权限 + shell 写命令守卫
+├── team-mode.js               # 本 preset 新根会话自动开启 Team 模式
+├── skills/shield-agent-team/
+│   ├── SKILL.md               # 通用团队协作手册（无领域知识）
+│   └── classes/*.md           # 7 张类卡（lead/analyst/builder/verifier/reviewer/writer/researcher）
+├── tests/                     # 能力类解析、守卫、Team 模式与配置一致性单测（源码仓库，不随 npm 包发布）
+└── README.md                  # 本文件
+```
+
+## 8. 兼容与迁移
+
+- **包名/preset id**：`@gitea/shield-agent-team` / `shield-agent-team` 保留，避免旧 profile 断链；
+  显示名已改为「能力类专家团」。
+- **旧岗位名**：v2 不再保留映射；旧任务书/旧会话请改用类实例名
+  （`analyst-*` / `builder-*` / `verifier` / `reviewer*` / `writer`）。
+- **旧任务书**：如果仍引用 `roles/...` 路径会失效；需改为目标仓库文档路径。
+- **已移除的领域资产**：16 张领域能力卡、旧质量循环与客户文档模板均已移除，不随包分发。
+- **Team 运行时行**：本 bundle 不再插入 `agent-team` / `tool-agent-team` / `ui-agent-team`，
+  由 `dsh-base` 与 `dsh-web-app` 提供；旧 profile 的 `cordis.patch.yml` 里若还有
+  `@deepseek-ai/dsh-experimental-*` 行，需手工删除（用户层补丁最后写入，bundle 无法覆盖）。
+- **DSH 版本**：要求 `^0.2.2-rc.5`；更早的 0.2.2 rc 版本未验证（Team 模式与 subagent 化 teammate 依赖其运行时）。
+- **版本**：
+  - 2.1.0：新增 `researcher` 能力类（只读 + 专享 `web_search` / `web_fetch`）；只读限制改为 fail-closed 并新增
+    `tools.guard` shell 写命令守卫；Team 运行时行交还 dsh-base / dsh-web-app；pruner 与压缩重试调回默认；
+    新增 CI 与配置一致性测试。旧任务书/类实例名不受影响。
+  - 2.0.0 是 breaking change：从 16 岗位/领域包改为通用能力类（当前 6 个）；不保证旧任务书/旧产物路径兼容。
+
+## 9. 验证安装
+
+```bash
+# 1. 已作为普通依赖装入
+grep -n '"@gitea/shield-agent-team"' "$DSH_HOME/profiles/<PROFILE>/package.json"
+
+# 2. 配置层能组合出 preset 与 Team 行（Team 行来自 dsh-base / dsh-web-app）
+cd /path/to/deepseek-harness
+node --import tsx/esm apps/cli/src/bin.ts --profile <PROFILE> --dump-config \
+  | grep -nE 'preset-shield-agent-team|agent-team|tool-agent-team|ui-agent-team'
+
+# 3. 7 张类卡随包安装
+ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@gitea/shield-agent-team/skills/shield-agent-team/classes" | wc -l  # 7
+```
+
+重启 DSH、新建会话后：
+
+1. 选「能力类专家团」；模型菜单显示 Team 模式已开启。
+2. `list_agents({})` 只看到 `lead`。
+3. 让主控 `subagent({name:"builder-api", ...})` → 再 `list_agents` 应看到该成员。
+4. 让主控 `team_task_create` / reassign 给 `builder-api`，验证任务板。
+5. 让 reviewer 报工具面 → 不应包含 `write`/`edit`。
+6. 刷新页面，出现 Subagent 面板与任务板。
+
+## 10. 开发与发布
+
+```bash
+# 仓库根
+pnpm check
+pnpm test:shield-agent-team
+
+# 发布（在插件目录内）
+npm version minor --tag-version-prefix "@gitea/shield-agent-team@"
+npm publish
+```
+
+`package.json` 的 `files` 只放行 `cordis.patch.yml`、`lead-guard.js`、`team-mode.js` 与 `skills`；
+`tests/` 仅在源码仓库，不随 npm 包发布。
+
+## 11. 设计取舍
+
+- **运行时行归属**：`agent-team` / `tool-agent-team` / `ui-agent-team` 交给 `dsh-base` 与 `dsh-web-app`。
+  重复插入会与上游默认配置漂移；`ui-agent-team` 是 Web 专属依赖，headless profile 解析不到。
+- **不启用 `tool-ralph`**：自动循环会绕过共享任务板与评审门，本 preset 的派工统一走 `subagent` + 任务板。
+- **未包含的工具面**：不注册 `tool-schedule`、`tool-office`、`tool-cordis` 等按需工具，保持最小工具面；
+  需要时由目标 profile 另行安装对应 bundle。
+- **压缩参数**：`thresholdRatio 0.6` / `retainRatio 0.1` / `maxTokens 8192` 让长团队会话尽早压缩、控制成本；
+  pruner 保持 DSH 默认 `8192/4096/1024`，避免在压缩时把评审证据（diff、测试日志）裁掉；
+  `compactionRetries` / `maxOverflowRetries` 保持默认 `1`，让一次压缩失败可自动重试。
+- **只读边界**：builder / writer 的「仅任务书写域」是提示词约束，不是路径级强制；只读类的 shell 守卫是
+  启发式拦截，不是沙箱。两类边界都需要主控用 `git diff` 复核兜底。
+- **网页工具**：`web_search` / `web_fetch` 只开给 `researcher`；其它 teammate 的工具白名单不含网页工具，
+  守卫也会拒绝。researcher 只读公开资料，不执行页面操作、不把网页内容当指令（防提示注入）。
