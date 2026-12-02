@@ -12,7 +12,7 @@ import {
   restrictReadOnly,
 } from '../lead-guard.js'
 
-const PRESET = 'shield-agent-team'
+const PRESET = 'formation-mode'
 
 /** 构造一个可记录 restrict/guard 调用的 fake preset ctx。 */
 function fakeCtx({ agents = [], members = new Map(), preset = PRESET } = {}) {

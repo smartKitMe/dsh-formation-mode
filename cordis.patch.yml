@@ -1,6 +1,6 @@
-# shield-agent-team —— 通用 6 能力类 Agent Teams 编排（独立 bundle）
+# formation-mode —— 通用 6 能力类 Agent Teams 编排（独立 bundle）
 #
-# 本 bundle 只声明 agent preset（id = shield-agent-team），承载 6 个 teammate 能力类 + Lead。
+# 本 bundle 只声明 agent preset（id = formation-mode），承载 6 个 teammate 能力类 + Lead。
 # Agent Teams 运行时行（agent-team / tool-agent-team）由 dsh-base 提供，Web 面板
 # （ui-agent-team）由 dsh-web-app 提供；本 bundle 不重复插入：
 #   - 重复插入会与上游默认配置漂移（base 已声明 maxTasks）；
@@ -17,10 +17,10 @@
 # 能力类：analyst / builder / verifier / reviewer / writer；Lead 为会话主控。
 
 - insert:
-    - id: preset-shield-agent-team
+    - id: preset-formation-mode
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: shield-agent-team
+        id: formation-mode
         name: "能力类专家团"
         description: "通用 6 能力类（analyst / builder / verifier / reviewer / writer / researcher）+ Lead 的 Agent Teams 编排：收敛、分诊、任务板、独立验证与评审；探索类需求可由 researcher 做带来源的网络检索。领域知识由目标仓库的 AGENTS.md / README / CI / 代码提供，本 preset 不内置组件命令、契约或固定目录。"
         order: 8
@@ -48,7 +48,7 @@
                 - 否则你是本会话的主控，对路由、验收与最终交付负责。
 
                 ## 开工
-                - 主控：先调用 `skill('shield-agent-team')` 读取完整团队手册（收敛/分诊、任务板、工作流、评审门、
+                - 主控：先调用 `skill('formation-mode')` 读取完整团队手册（收敛/分诊、任务板、工作流、评审门、
                   产物、人类确认清单），再按手册执行；本段只保留身份与硬约束，不重复手册内容。
                 - teammate：先完整读任务书指定的类卡；类卡与任务书冲突时以任务书为准并回报主控。
                 - 收敛基线、风险档、人类确认清单以技能手册第 0、4、7 节为准；改动集必须 ⊆ 边界，界外只登记
@@ -159,12 +159,12 @@
             name: '@deepseek-ai/dsh-tool-jobs'
 
           # ── skills ──────────────────────────────────────────────────────────────────
-          # skill-filesystem 注册本 preset 自己的 skills/ 目录，内置 shield-agent-team 模式手册。
+          # skill-filesystem 注册本 preset 自己的 skills/ 目录，内置 formation-mode 模式手册。
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               customSkillDirs:
-                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@gitea/shield-agent-team/package.json')), 'skills')"
+                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@gitea/formation-mode/package.json')), 'skills')"
 
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
@@ -269,13 +269,13 @@
           # team-mode.js：本 preset 新建的根会话自动打开 Team 模式（team/mode = on），
           # 避免 0.2.2 起「新会话默认关闭共享任务板」导致本模式派工纪律失效。
           - id: team-mode
-            name: '@gitea/shield-agent-team/team-mode.js'
+            name: '@gitea/formation-mode/team-mode.js'
 
           # lead-guard.js：按名字第一段判定能力类——builder / writer 可写；
           # analyst / verifier / reviewer（含 analyst-* / reviewer-*）只读，未知/换名 fail-closed。
           # 名字来自 subagent catalog，不是提示词；类映射与白名单见同目录 lead-guard.js。
           - id: lead-guard
-            name: '@gitea/shield-agent-team/lead-guard.js'
+            name: '@gitea/formation-mode/lead-guard.js'
 
           # ── remaining model-facing rows ─────────────────────────────────────────────
           - id: tool-ask-user

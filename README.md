@@ -1,11 +1,11 @@
-# shield-agent-team（通用 6 能力类 Agent Teams preset）
+# formation-mode（通用 6 能力类 Agent Teams preset）
 
 一个 **DSH bundle**：把 Agent Teams 收敛成 6 个 teammate 能力类 + Lead，用于通用多智能体协作。
 本 preset **不内置项目领域知识**：组件、命令、契约、目录、质量门禁由目标仓库的
 `AGENTS.md` / `README` / CI / 代码和任务书提供；探索类需求可由 `researcher` 检索外部公开资料补充。
 
-> `shield-agent-team` 是历史包名/preset id（为兼容旧 profile 保留）；界面显示名为「能力类专家团」。
-> 它不再是领域组件专家团：没有组件清单、没有角色卡、没有客户文档模板、没有固定的计划目录。
+> `formation-mode` 是包名与 preset id；界面显示名为「能力类专家团」。
+> 它不是领域组件专家团：没有组件清单、没有角色卡、没有客户文档模板、没有固定的计划目录。
 
 ## 1. 它做什么
 
@@ -19,13 +19,13 @@
 
 | 类 | 实例名 | 写权限 | 类卡 | 用途 |
 |---|---|---|---|---|
-| Lead | `lead`（本会话） | 工件 | `skills/shield-agent-team/classes/lead.md` | 收敛、分诊、路由、任务板、集成、验收 |
-| Analyst | `analyst-impact` / `analyst-contract` / `analyst-boundary` | **否** | `skills/shield-agent-team/classes/analyst.md` | 只读调查：影响面/契约/风险/边界 |
-| Builder | `builder-<domain>` | 是（仅任务书写域） | `skills/shield-agent-team/classes/builder.md` | 领域实现、测试、证据 |
-| Verifier | `verifier` | **否** | `skills/shield-agent-team/classes/verifier.md` | 只读取证：跑命令、收退出码/输出 |
-| Reviewer | `reviewer` / `reviewer-retro` | **否** | `skills/shield-agent-team/classes/reviewer.md` | 独立评审；复盘模式 |
-| Writer | `writer` | 是（仅任务书指定文档） | `skills/shield-agent-team/classes/writer.md` | 把已核实事实写成文档/报告 |
-| Researcher | `researcher-<主题>` | **否** | `skills/shield-agent-team/classes/researcher.md` | 只读检索外部公开资料：结论带 URL/摘录/访问时间 |
+| Lead | `lead`（本会话） | 工件 | `skills/formation-mode/classes/lead.md` | 收敛、分诊、路由、任务板、集成、验收 |
+| Analyst | `analyst-impact` / `analyst-contract` / `analyst-boundary` | **否** | `skills/formation-mode/classes/analyst.md` | 只读调查：影响面/契约/风险/边界 |
+| Builder | `builder-<domain>` | 是（仅任务书写域） | `skills/formation-mode/classes/builder.md` | 领域实现、测试、证据 |
+| Verifier | `verifier` | **否** | `skills/formation-mode/classes/verifier.md` | 只读取证：跑命令、收退出码/输出 |
+| Reviewer | `reviewer` / `reviewer-retro` | **否** | `skills/formation-mode/classes/reviewer.md` | 独立评审；复盘模式 |
+| Writer | `writer` | 是（仅任务书指定文档） | `skills/formation-mode/classes/writer.md` | 把已核实事实写成文档/报告 |
+| Researcher | `researcher-<主题>` | **否** | `skills/formation-mode/classes/researcher.md` | 只读检索外部公开资料：结论带 URL/摘录/访问时间 |
 
 权限由 `lead-guard.js` 按名字第一段判定：`builder` / `writer` 可写；`analyst` / `verifier` / `reviewer` /
 `researcher` 只读；未知类 fail-closed。v2 不再保留旧岗位名映射，旧任务书请改用类实例名。
@@ -40,14 +40,14 @@ git 提交/推送、重定向写文件、安装依赖等常见写操作会被拒
 已配置 `@gitea` npm registry 或持有本地 tarball；`pnpm` 可用。
 
 ```bash
-dsh plugin --profile <PROFILE> add @gitea/shield-agent-team
+dsh plugin --profile <PROFILE> add @gitea/formation-mode
 ```
 
 源码检出、`dsh` 不在 PATH 时：
 
 ```bash
 cd /path/to/deepseek-harness
-node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @gitea/shield-agent-team
+node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @gitea/formation-mode
 ```
 
 安装后重启 DSH（bundle 成员变更不热加载），新建会话，在推理模式选择器里选「能力类专家团」。
@@ -83,12 +83,12 @@ node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @gitea/
 ## 7. 包结构
 
 ```text
-shield-agent-team/
+formation-mode/
 ├── package.json               # dsh.bundle.patch + npm 发布清单
 ├── cordis.patch.yml           # preset 声明（Team 运行时行由 dsh-base / dsh-web-app 提供）
 ├── lead-guard.js              # 按能力类限制写权限 + shell 写命令守卫
 ├── team-mode.js               # 本 preset 新根会话自动开启 Team 模式
-├── skills/shield-agent-team/
+├── skills/formation-mode/
 │   ├── SKILL.md               # 通用团队协作手册（无领域知识）
 │   └── classes/*.md           # 7 张类卡（lead/analyst/builder/verifier/reviewer/writer/researcher）
 ├── tests/                     # 能力类解析、守卫、Team 模式与配置一致性单测（源码仓库，不随 npm 包发布）
@@ -97,8 +97,8 @@ shield-agent-team/
 
 ## 8. 兼容与迁移
 
-- **包名/preset id**：`@gitea/shield-agent-team` / `shield-agent-team` 保留，避免旧 profile 断链；
-  显示名已改为「能力类专家团」。
+- **包名/preset id**：`@gitea/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
+  显示名为「能力类专家团」。
 - **旧岗位名**：v2 不再保留映射；旧任务书/旧会话请改用类实例名
   （`analyst-*` / `builder-*` / `verifier` / `reviewer*` / `writer`）。
 - **旧任务书**：如果仍引用 `roles/...` 路径会失效；需改为目标仓库文档路径。
@@ -117,15 +117,15 @@ shield-agent-team/
 
 ```bash
 # 1. 已作为普通依赖装入
-grep -n '"@gitea/shield-agent-team"' "$DSH_HOME/profiles/<PROFILE>/package.json"
+grep -n '"@gitea/formation-mode"' "$DSH_HOME/profiles/<PROFILE>/package.json"
 
 # 2. 配置层能组合出 preset 与 Team 行（Team 行来自 dsh-base / dsh-web-app）
 cd /path/to/deepseek-harness
 node --import tsx/esm apps/cli/src/bin.ts --profile <PROFILE> --dump-config \
-  | grep -nE 'preset-shield-agent-team|agent-team|tool-agent-team|ui-agent-team'
+  | grep -nE 'preset-formation-mode|agent-team|tool-agent-team|ui-agent-team'
 
 # 3. 7 张类卡随包安装
-ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@gitea/shield-agent-team/skills/shield-agent-team/classes" | wc -l  # 7
+ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@gitea/formation-mode/skills/formation-mode/classes" | wc -l  # 7
 ```
 
 重启 DSH、新建会话后：
@@ -142,10 +142,10 @@ ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@gitea/shield-agent-team/skills/sh
 ```bash
 # 仓库根
 pnpm check
-pnpm test:shield-agent-team
+pnpm test:formation-mode
 
 # 发布（在插件目录内）
-npm version minor --tag-version-prefix "@gitea/shield-agent-team@"
+npm version minor --tag-version-prefix "@gitea/formation-mode@"
 npm publish
 ```
 

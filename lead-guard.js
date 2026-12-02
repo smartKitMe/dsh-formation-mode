@@ -1,5 +1,5 @@
 /**
- * shield-agent-team 的能力类写权限守卫（Cordis 插件，随 preset 装载）。
+ * formation-mode 的能力类写权限守卫（Cordis 插件，随 preset 装载）。
  *
  * 0.2.2 起 teammate 就是普通 subagent，Teams 本身没有 per-role `toolFilter`。
  * 本插件按「6 个能力类」判定权限：
@@ -33,19 +33,19 @@
  * （spawn 响亮失败），agent/status 路径记 error 并在下个状态边重试。
  *
  * 事件由全进程广播（agent/created、agent/status 不带 scope 过滤），因此只判定
- * `agentPreset === "shield-agent-team"` 的 Agent，绝不误伤其它 preset 的子代理。
+ * `agentPreset === "formation-mode"` 的 Agent，绝不误伤其它 preset 的子代理。
  *
- * @module shield-agent-team/lead-guard.js
+ * @module formation-mode/lead-guard.js
  */
 
 /** Cordis 插件名。 */
-export const name = 'shield-lead-guard'
+export const name = 'formation-mode-lead-guard'
 
 /** 依赖服务：agent 注册表、subagent 域服务、工具注册表。 */
 export const inject = ['agents', 'subagents', 'tools']
 
 /** 本守卫只判定本 preset 的会话（事件是全进程广播的，别的 preset 的子代理不能碰）。 */
-const PRESET_ID = 'shield-agent-team'
+const PRESET_ID = 'formation-mode'
 
 /** 六个 teammate 能力类。 */
 export const CLASS_NAMES = Object.freeze(['analyst', 'builder', 'verifier', 'reviewer', 'writer', 'researcher'])

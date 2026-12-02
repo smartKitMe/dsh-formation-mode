@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { apply } from '../team-mode.js'
 
-const PRESET = 'shield-agent-team'
+const PRESET = 'formation-mode'
 
 /**
  * 构造 fake ctx / Agent。
