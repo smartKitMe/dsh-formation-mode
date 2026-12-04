@@ -22,6 +22,7 @@ const shippedFiles = [
   'skills/formation-mode/classes/analyst.md',
   'skills/formation-mode/classes/builder.md',
   'skills/formation-mode/classes/lead.md',
+  'skills/formation-mode/classes/researcher.md',
   'skills/formation-mode/classes/reviewer.md',
   'skills/formation-mode/classes/verifier.md',
   'skills/formation-mode/classes/writer.md',
@@ -138,5 +139,78 @@ test('patch 引用的本包模块都在 files 白名单内', async () => {
       return ref.startsWith(`${entry}/`)
     })
     assert.ok(covered, `files 未放行 patch 引用的 ${ref}`)
+  }
+})
+
+const ARTIFACT_TEMPLATE = 'tmp/<任务slug>/'
+const LEGACY_PLACEHOLDER = ['ARTIFACT', 'DIR'].join('_')
+const LAISSEZ_FAIRE_PHRASES = [
+  ['不要假设', '固定目录'].join(''),
+  ['路径由', '任务书指定'].join(''),
+  ['没有固定的', '计划目录'].join(''),
+  ['不假设', '固定目录'].join(''),
+]
+
+test('产物目录规则统一为 <项目根>/tmp/<任务slug>/', async () => {
+  for (const [label, file] of [
+    ['persona', 'cordis.patch.yml'],
+    ['SKILL', 'skills/formation-mode/SKILL.md'],
+    ['README', 'README.md'],
+  ]) {
+    const text = await read(file)
+    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${label} 缺少固定产物目录 ${ARTIFACT_TEMPLATE}`)
+    assert.ok(text.includes('项目根'), `${label} 缺少「项目根」定义`)
+  }
+})
+
+test('规则文本不再保留放任产物路径的措辞', async () => {
+  for (const file of shippedFiles) {
+    const text = await read(file)
+    for (const phrase of LAISSEZ_FAIRE_PHRASES) {
+      assert.equal(text.includes(phrase), false, `${file} 仍包含放任措辞：${phrase}`)
+    }
+  }
+})
+
+test('README 任务书六要素 ⑤⑥ 写明固定目录与证据目录', async () => {
+  const readme = await read('README.md')
+  const start = readme.indexOf('## 5. 任务书六要素')
+  const end = readme.indexOf('## 6. ')
+  assert.ok(start >= 0 && end > start, 'README 缺少第 5 节或第 6 节')
+  const section = readme.slice(start, end)
+  const item5 = section.match(/^5\. 产物路径：.*$/m)?.[0] ?? ''
+  const item6 = section.match(/^6\. 回报方式：.*$/m)?.[0] ?? ''
+  assert.ok(item5.includes(ARTIFACT_TEMPLATE), `README §5 ⑤ 缺少固定目录：${item5}`)
+  assert.ok(item5.includes('禁止写到项目根之外'), `README §5 ⑤ 缺少越界禁止：${item5}`)
+  assert.ok(item6.includes(ARTIFACT_TEMPLATE), `README §5 ⑥ 缺少固定证据目录：${item6}`)
+  assert.ok(item6.includes('证据目录'), `README §5 ⑥ 缺少证据目录说明：${item6}`)
+})
+
+test('类卡把产物/证据路径钉在项目根 tmp 下', async () => {
+  const lead = await read('skills/formation-mode/classes/lead.md')
+  assert.ok(lead.includes('## 产物目录纪律'), 'lead 类卡缺少「产物目录纪律」小节')
+  for (const rule of ['项目根之外', 'cwd', 'present', '绝对路径']) {
+    assert.ok(lead.includes(rule), `lead 类卡缺少规则：${rule}`)
+  }
+  for (const card of ['builder.md', 'writer.md', 'verifier.md']) {
+    const text = await read(`skills/formation-mode/classes/${card}`)
+    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${card} 缺少固定产物目录`)
+  }
+})
+
+test('产物目录纪律覆盖项目根、越界与 present 路径', async () => {
+  const skill = await read('skills/formation-mode/SKILL.md')
+  for (const rule of ['会话工作目录（cwd）', '禁止写到项目根之外', 'present', '绝对路径', '.gitignore', 'AGENTS.md']) {
+    assert.ok(skill.includes(rule), `SKILL 缺少规则：${rule}`)
+  }
+  const patch = await read('cordis.patch.yml')
+  assert.ok(patch.includes('会话 cwd'), 'persona 应写明项目根 = 会话 cwd')
+})
+
+test('残留的旧占位符必须在同文件声明固定目录', async () => {
+  for (const file of shippedFiles) {
+    const text = await read(file)
+    if (!text.includes(LEGACY_PLACEHOLDER)) continue
+    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${file} 出现旧占位符但未声明固定产物目录`)
   }
 })

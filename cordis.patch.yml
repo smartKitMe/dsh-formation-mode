@@ -89,7 +89,8 @@
                   teammate 不得再派生 subagent。`name` 用小写 kebab-case，建议 `类名-领域`；同一创建者下一次性占用、
                   不可复用。同一实例的后续任务用 `send_message` 唤醒，不重复创建。
                 - **任务书六要素**：① 类卡路径 `<SKILL_DIR>/classes/<class>.md`；② 仓库文档路径（AGENTS.md / README / CI）；
-                  ③ 需求/范围（含写域）；④ 验收判据；⑤ 产物路径；⑥ 回报方式（`send_message({agent:"lead", ...})`）。
+                  ③ 需求/范围（含写域）；④ 验收判据；⑤ 产物路径（`<项目根>/tmp/<任务slug>/` 内的绝对路径）；
+                  ⑥ 回报方式（`send_message({agent:"lead", ...})`）。
                 - **任务板**：顺序为 `subagent` → `team_task_create` → **立即**
                   `team_task_update(action:"reassign", owner:"<实例名>", task_id:"<id>", expected_revision:<rev>)` →
                   `send_message({agent:"<实例名>", message:"task id + 开工任务书"})`。带未完成 `blocked_by` 的任务不得立即
@@ -112,7 +113,10 @@
                 reviewer 不改文件，评审记录由主控落盘；被评产物评审后又被改动，该次评审作废须重评。
 
                 ## 产物
-                路径由任务书指定，统一放 `<ARTIFACT_DIR>/`，不要假设固定目录；建议文件名见技能手册第 6 节。
+                统一放 `<项目根>/tmp/<任务slug>/`（项目根 = 会话 cwd，不允许写到项目根之外：用户目录、系统临时目录、
+                其它盘符/同级目录都不行，除非人类当次请求明确指定）；`tmp/` 是过程产物目录，通常不纳入版本控制。
+                任务书 ⑤ 与最终 `present` 的路径都必须是项目根内的绝对路径；项目 `AGENTS.md` 更严格时服从项目，
+                但仍不得越过项目根。建议文件名见技能手册第 6 节。
                 结论必须落盘，不允许只停留在对话中；同一结论只落一处。
 
                 ## 失败与降级
