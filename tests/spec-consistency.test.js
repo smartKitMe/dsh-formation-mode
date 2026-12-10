@@ -168,7 +168,8 @@ test('patch 引用的本包模块都在 files 白名单内', async () => {
   }
 })
 
-const ARTIFACT_TEMPLATE = 'tmp/<任务slug>/'
+const ARTIFACT_TEMPLATE = '<产物目录>/<任务slug>/'
+const ARTIFACT_CANDIDATES = ['tmp', '.tmp', 'ignore', '.ignore']
 const LEGACY_PLACEHOLDER = ['ARTIFACT', 'DIR'].join('_')
 const LAISSEZ_FAIRE_PHRASES = [
   ['不要假设', '固定目录'].join(''),
@@ -177,15 +178,38 @@ const LAISSEZ_FAIRE_PHRASES = [
   ['不假设', '固定目录'].join(''),
 ]
 
-test('产物目录规则统一为 <项目根>/tmp/<任务slug>/', async () => {
+test('产物目录规则统一为 <项目根>/<产物目录>/<任务slug>/', async () => {
   for (const [label, file] of [
     ['persona', 'cordis.patch.yml'],
     ['SKILL', 'skills/formation-mode/SKILL.md'],
     ['README', 'README.md'],
   ]) {
     const text = await read(file)
-    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${label} 缺少固定产物目录 ${ARTIFACT_TEMPLATE}`)
+    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${label} 缺少产物目录模板 ${ARTIFACT_TEMPLATE}`)
     assert.ok(text.includes('项目根'), `${label} 缺少「项目根」定义`)
+    assert.ok(text.includes('.gitignore'), `${label} 应写明 .gitignore 处理`)
+    assert.equal(text.includes('另有本地产物目录'), false, `${label} 不应允许项目自定义产物目录`)
+    for (const candidate of ARTIFACT_CANDIDATES) {
+      assert.ok(text.includes(candidate), `${label} 缺少候选产物目录 ${candidate}`)
+    }
+  }
+  const skill = await read('skills/formation-mode/SKILL.md')
+  assert.ok(skill.includes('git check-ignore'), 'SKILL 应写明忽略判定方式')
+  assert.ok(skill.includes('四个'), 'SKILL 应写明候选只有四个')
+  assert.ok(skill.includes('已存在'), 'SKILL 应优先选择已存在的候选目录')
+})
+
+test('不再硬编码 tmp 产物目录', async () => {
+  for (const file of shippedFiles) {
+    const text = await read(file)
+    assert.equal(text.includes('<项目根>/tmp/<任务slug>/'), false, `${file} 仍硬编码 tmp 产物目录`)
+  }
+})
+
+test('本仓库产物目录已在 .gitignore 中忽略', async () => {
+  const text = await read('.gitignore')
+  for (const candidate of ARTIFACT_CANDIDATES) {
+    assert.ok(text.includes(`${candidate}/`), `.gitignore 应忽略 ${candidate}/`)
   }
 })
 
@@ -198,7 +222,7 @@ test('规则文本不再保留放任产物路径的措辞', async () => {
   }
 })
 
-test('README 任务书六要素 ⑤⑥ 写明固定目录与证据目录', async () => {
+test('README 任务书六要素 ⑤⑥ 写明产物目录与证据目录', async () => {
   const readme = await read('README.md')
   const start = readme.indexOf('## 5. 任务书六要素')
   const end = readme.indexOf('## 6. ')
@@ -212,28 +236,28 @@ test('README 任务书六要素 ⑤⑥ 写明固定目录与证据目录', async
   assert.ok(item6.includes('证据目录'), `README §5 ⑥ 缺少证据目录说明：${item6}`)
 })
 
-test('类卡把产物/证据路径钉在项目根 tmp 下', async () => {
+test('类卡把产物/证据路径钉在 <产物目录> 下', async () => {
   const lead = await read('skills/formation-mode/classes/lead.md')
   assert.ok(lead.includes('## 产物目录纪律'), 'lead 类卡缺少「产物目录纪律」小节')
-  for (const rule of ['项目根之外', 'cwd', 'present', '绝对路径']) {
+  for (const rule of ['项目根之外', 'cwd', 'present', '绝对路径', '已存在', 'git check-ignore']) {
     assert.ok(lead.includes(rule), `lead 类卡缺少规则：${rule}`)
   }
   for (const card of ['builder.md', 'verifier.md']) {
     const text = await read(`skills/formation-mode/classes/${card}`)
-    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${card} 缺少固定产物目录`)
+    assert.ok(text.includes(ARTIFACT_TEMPLATE), `${card} 缺少产物目录模板`)
   }
 })
 
 test('产物目录纪律覆盖项目根、越界与 present 路径', async () => {
   const skill = await read('skills/formation-mode/SKILL.md')
-  for (const rule of ['会话工作目录（cwd）', '禁止写到项目根之外', 'present', '绝对路径', '.gitignore', 'AGENTS.md']) {
+  for (const rule of ['会话工作目录（cwd）', '禁止写到项目根之外', 'present', '绝对路径', '.gitignore', 'AGENTS.md', 'check-ignore']) {
     assert.ok(skill.includes(rule), `SKILL 缺少规则：${rule}`)
   }
   const patch = await read('cordis.patch.yml')
   assert.ok(patch.includes('会话 cwd'), 'persona 应写明项目根 = 会话 cwd')
 })
 
-test('残留的旧占位符必须在同文件声明固定目录', async () => {
+test('残留的旧占位符必须在同文件声明产物目录模板', async () => {
   for (const file of shippedFiles) {
     const text = await read(file)
     if (!text.includes(LEGACY_PLACEHOLDER)) continue

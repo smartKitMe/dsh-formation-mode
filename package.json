@@ -1,6 +1,6 @@
 {
   "name": "@smartkitme/formation-mode",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "通用 5 能力类 Agent Teams preset（Lead + analyst/builder/verifier/reviewer/researcher；文档交付由 builder 文档模式承接）",
   "type": "module",
   "license": "UNLICENSED",
