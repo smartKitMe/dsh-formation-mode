@@ -94,6 +94,7 @@ formation-mode/
 │   ├── SKILL.md               # 通用团队协作手册
 │   └── classes/*.md           # 6 张类卡（lead/analyst/builder/verifier/reviewer/researcher）
 ├── tests/                     # 能力类解析、守卫、Team 模式与配置一致性单测（源码仓库，不随 npm 包发布）
+├── LICENSE                    # MIT 许可证
 └── README.md                  # 本文件
 ```
 
@@ -113,6 +114,7 @@ formation-mode/
   `@deepseek-ai/dsh-experimental-*` 行，需手工删除（用户层补丁最后写入，bundle 无法覆盖）。
 - **DSH 版本**：要求 `^0.2.2-rc.5`；更早的 0.2.2 rc 版本未验证（Team 模式与 subagent 化 teammate 依赖其运行时）。
 - **版本**：
+  - 3.2.1：许可证由 `UNLICENSED` 改为 MIT（新增 `LICENSE` 文件，`package.json` 的 `license` 同步），无行为变更。
   - 3.2.0：精简常驻提示词与团队手册。persona 去掉与手册重复的类表与任务板时序（4.3k→2.7k 字符）、SKILL 删 4 处
     自重复并把人类确认/失败处理收敛为指针、lead 类卡规则去重、删除等于 DSH 默认值的压缩配置、plan-mode 文案
     对齐上游；行为等价，测试全绿。同时改为发布到 npm 官方仓库。
