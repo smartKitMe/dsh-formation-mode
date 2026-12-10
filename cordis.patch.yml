@@ -127,7 +127,7 @@
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               customSkillDirs:
-                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@smartkitme/formation-mode/package.json')), 'skills')"
+                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@liuzm-key/formation-mode/package.json')), 'skills')"
 
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
@@ -226,13 +226,13 @@
           # team-mode.js：本 preset 新建的根会话自动打开 Team 模式（team/mode = on），
           # 避免 0.2.2 起「新会话默认关闭共享任务板」导致本模式派工纪律失效。
           - id: team-mode
-            name: '@smartkitme/formation-mode/team-mode.js'
+            name: '@liuzm-key/formation-mode/team-mode.js'
 
           # lead-guard.js：按名字第一段判定能力类——builder 可写（含 builder-docs-*）；
           # analyst / verifier / reviewer / researcher 只读，未知/换名 fail-closed。
           # 名字来自 subagent catalog，不是提示词；类映射与白名单见同目录 lead-guard.js。
           - id: lead-guard
-            name: '@smartkitme/formation-mode/lead-guard.js'
+            name: '@liuzm-key/formation-mode/lead-guard.js'
 
           # ── remaining model-facing rows ─────────────────────────────────────────────
           - id: tool-ask-user

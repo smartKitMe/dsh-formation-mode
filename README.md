@@ -2,7 +2,7 @@
 
 一个 **DSH bundle**：把 Agent Teams 收敛成 5 个 teammate 能力类 + Lead，用于通用多智能体协作。
 
-> `formation-mode` 是包名与 preset id；界面显示名为「能力类专家团」。
+> 包名 `@liuzm-key/formation-mode`，preset id 为 `formation-mode`；界面显示名为「能力类专家团」。
 > agent 产物统一落在项目根的 `<产物目录>/<任务slug>/`（`产物目录` 按第 6 节选定）。
 
 ## 1. 它做什么
@@ -35,17 +35,17 @@ git 提交/推送、重定向写文件、安装依赖等常见写操作会被拒
 ## 3. 安装
 
 前置条件：DSH `^0.2.2-rc.5`；profile 已装 `@deepseek-ai/dsh-base`（提供 Agent Teams 的持久会话存储与 `spawn` / `fork` provider）；
-已用 GitHub Packages（`https://npm.pkg.github.com`）认证或持有本地 tarball；`pnpm` 可用。
+`pnpm` 可用。包已发布到 npm 官方仓库（`https://registry.npmjs.org`），公开可装、无需认证。
 
 ```bash
-dsh plugin --profile <PROFILE> add @smartkitme/formation-mode
+dsh plugin --profile <PROFILE> add @liuzm-key/formation-mode
 ```
 
 源码检出、`dsh` 不在 PATH 时：
 
 ```bash
 cd /path/to/deepseek-harness
-node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @smartkitme/formation-mode
+node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @liuzm-key/formation-mode
 ```
 
 安装后重启 DSH（bundle 成员变更不热加载），新建会话，在推理模式选择器里选「能力类专家团」。
@@ -99,7 +99,7 @@ formation-mode/
 
 ## 8. 兼容与迁移
 
-- **包名/preset id**：`@smartkitme/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
+- **包名/preset id**：`@liuzm-key/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
   显示名为「能力类专家团」。
 - **旧岗位名**：v2 起不再保留映射；旧任务书/旧会话请改用类实例名
   （`analyst-*` / `builder-*` / `builder-docs-*` / `verifier` / `reviewer*` / `researcher-*`）。
@@ -111,6 +111,9 @@ formation-mode/
   `@deepseek-ai/dsh-experimental-*` 行，需手工删除（用户层补丁最后写入，bundle 无法覆盖）。
 - **DSH 版本**：要求 `^0.2.2-rc.5`；更早的 0.2.2 rc 版本未验证（Team 模式与 subagent 化 teammate 依赖其运行时）。
 - **版本**：
+  - 3.2.0：精简常驻提示词与团队手册。persona 去掉与手册重复的类表与任务板时序（4.3k→2.7k 字符）、SKILL 删 4 处
+    自重复并把人类确认/失败处理收敛为指针、lead 类卡规则去重、删除等于 DSH 默认值的压缩配置、plan-mode 文案
+    对齐上游；行为等价，测试全绿。同时改为发布到 npm 官方仓库。
   - 3.1.0：产物目录不再固定 `tmp/`，改为 `<产物目录>` 候选只有 `tmp` / `.tmp` / `ignore` / `.ignore` 四个
     （必须选 1 个，不服从项目自定义目录），优先已存在且已被 `.gitignore` 忽略的目录；未忽略时补进 `.gitignore`。
   - 3.0.0 是 breaking change：移除 `writer` 能力类，文档交付并入 `builder` 的文档模式（实例名
@@ -125,7 +128,7 @@ formation-mode/
 
 ```bash
 # 1. 已作为普通依赖装入
-grep -n '"@smartkitme/formation-mode"' "$DSH_HOME/profiles/<PROFILE>/package.json"
+grep -n '"@liuzm-key/formation-mode"' "$DSH_HOME/profiles/<PROFILE>/package.json"
 
 # 2. 配置层能组合出 preset 与 Team 行（Team 行来自 dsh-base / dsh-web-app）
 cd /path/to/deepseek-harness
@@ -133,7 +136,7 @@ node --import tsx/esm apps/cli/src/bin.ts --profile <PROFILE> --dump-config \
   | grep -nE 'preset-formation-mode|agent-team|tool-agent-team|ui-agent-team'
 
 # 3. 6 张类卡随包安装
-ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@smartkitme/formation-mode/skills/formation-mode/classes" | wc -l  # 6
+ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@liuzm-key/formation-mode/skills/formation-mode/classes" | wc -l  # 6
 ```
 
 重启 DSH、新建会话后：
@@ -151,14 +154,14 @@ ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@smartkitme/formation-mode/skills/
 # 仓库根
 npm test
 
-# 发布到 GitHub Packages（在插件目录内）
-npm version minor --tag-version-prefix "@smartkitme/formation-mode@"
+# 发布到 npm 官方仓库（publishConfig 已指定 registry 与 public）
+npm version minor --tag-version-prefix "@liuzm-key/formation-mode@"
 npm publish
 ```
 
-发布到 GitHub Packages 需要仓库根的 `.npmrc` 提供作用域 registry 与凭据
-（`//npm.pkg.github.com/:_authToken` 用带 `write:packages` 的 GitHub token，例如 `gh auth token`）。
-仓库内 `.npmrc` 只登记 `@smartkitme:registry`，token 由环境变量或用户级 `.npmrc` 提供，不随包分发。
+发布使用本机 `~/.npmrc` 里的 npm 凭证（`npm login --registry https://registry.npmjs.org`）；
+仓库内 `.npmrc` 只登记 `@liuzm-key:registry`，不含 token、不随包分发。`npm publish` 按
+`publishConfig.registry` 推到 `https://registry.npmjs.org`。
 
 `package.json` 的 `files` 只放行 `cordis.patch.yml`、`lead-guard.js`、`team-mode.js` 与 `skills`；
 `tests/` 仅在源码仓库，不随 npm 包发布。
