@@ -122,12 +122,14 @@ test('preset 不再插入 Team 运行时行，也不再启用 ralph', async () =
   assert.equal(/id: tool-ralph/.test(patch), false, '不应再注册 tool-ralph')
 })
 
-test('压缩参数为评审证据保留余量', async () => {
+test('压缩参数只写非默认值，默认值交还插件', async () => {
   const patch = await read('cordis.patch.yml')
-  for (const setting of ['thresholdChars: 8192', 'headChars: 4096', 'tailChars: 1024', 'compactionRetries: 1', 'maxOverflowRetries: 1']) {
-    assert.ok(patch.includes(setting), `缺少 ${setting}`)
+  for (const setting of ['thresholdRatio: 0.6', 'retainRatio: 0.1', 'maxTokens: 8192']) {
+    assert.ok(patch.includes(setting), `缺少覆盖默认值的 ${setting}`)
   }
-  assert.equal(patch.includes('thresholdChars: 2048'), false)
+  for (const defaultSetting of ['thresholdChars:', 'headChars:', 'tailChars:', 'compactionRetries:', 'maxOverflowRetries:']) {
+    assert.equal(patch.includes(defaultSetting), false, `不应显式重复 DSH 默认配置 ${defaultSetting}`)
+  }
 })
 
 test('不再残留旧引用与内部备份路径', async () => {
@@ -236,15 +238,25 @@ test('README 任务书六要素 ⑤⑥ 写明产物目录与证据目录', async
   assert.ok(item6.includes('证据目录'), `README §5 ⑥ 缺少证据目录说明：${item6}`)
 })
 
-test('类卡把产物/证据路径钉在 <产物目录> 下', async () => {
+test('类卡把产物/证据路径钉在 <产物目录> 下，细节交给技能手册', async () => {
   const lead = await read('skills/formation-mode/classes/lead.md')
   assert.ok(lead.includes('## 产物目录纪律'), 'lead 类卡缺少「产物目录纪律」小节')
-  for (const rule of ['项目根之外', 'cwd', 'present', '绝对路径', '已存在', 'git check-ignore']) {
+  for (const rule of ['项目根之外', 'cwd', 'present', '绝对路径', '第 6 节']) {
     assert.ok(lead.includes(rule), `lead 类卡缺少规则：${rule}`)
   }
   for (const card of ['builder.md', 'verifier.md']) {
     const text = await read(`skills/formation-mode/classes/${card}`)
     assert.ok(text.includes(ARTIFACT_TEMPLATE), `${card} 缺少产物目录模板`)
+  }
+})
+
+test('lead 类卡只留指针，规则清单以技能手册为单一权威', async () => {
+  const lead = await read('skills/formation-mode/classes/lead.md')
+  for (const section of ['第 6 节', '第 7 节', '第 8 节']) {
+    assert.ok(lead.includes(section), `lead 类卡缺少对技能手册${section}的引用`)
+  }
+  for (const repeated of ['客户交付', '破坏性改名']) {
+    assert.equal(lead.includes(repeated), false, `lead 类卡仍在重复技能手册清单：${repeated}`)
   }
 })
 

@@ -1,10 +1,9 @@
 ---
 name: formation-mode
 description: >-
-  Generic 5-class Agent Teams preset: a Lead plus analyst / builder / verifier / reviewer / researcher;
-  document delivery is covered by builder's doc mode (`builder-docs-<domain>`).
-  Use when a task benefits from convergent, independently verified multi-agent work; exploratory requests can
-  use researcher for web research with URL-level evidence.
+  Generic 5-class Agent Teams preset: Lead + analyst / builder / verifier / reviewer / researcher;
+  document delivery uses builder's doc mode (`builder-docs-<domain>`). Use when a task benefits from
+  convergent, independently verified multi-agent work; exploratory requests can use researcher.
 ---
 
 # 能力类专家团（通用）
@@ -33,21 +32,20 @@ description: >-
 | Researcher | `researcher-<主题>` | **否** | `classes/researcher.md` | 只读检索外部公开资料：结论带 URL/摘录/访问时间 |
 
 权限由 `lead-guard.js` 按名字第一段判定：`builder` 可写（含 `builder-docs-*`）；`analyst` / `verifier` /
-`reviewer` / `researcher` 只读；未知类 fail-closed。v2 起不再保留旧岗位名映射；v3 起 `writer` 类并入
-builder 的文档模式，旧任务书请改用 `builder-docs-<domain>`，否则按未知类 fail-closed 为只读。
-只读类除工具白名单外，还由 `tools.guard` 拦截常见仓库写命令（git 提交/推送、重定向写文件、安装依赖等）；
-只有 `researcher` 额外拿到 `web_search` / `web_fetch`，其它 teammate 调用网页工具会被拒绝。
-shell 仍可能被 `bash -c` 等动态代码绕过，主控必须在只读成员返回后复核 `git status` / `git diff`。
+`reviewer` / `researcher` 只读；未知类 fail-closed。只读类除工具白名单外，还由 `tools.guard` 拦截常见仓库
+写命令（git 提交/推送、重定向写文件、安装依赖等）；只有 `researcher` 额外拿到 `web_search` / `web_fetch`，
+其它 teammate 调用网页工具会被拒绝。shell 仍可能被 `bash -c` 等动态代码绕过，主控必须在只读成员返回后
+复核 `git status` / `git diff`。
 
 ## 2. 组建与任务板
 
-- 创建：`subagent({name, description, prompt})`（fresh）或 `subagent_fork`（继承已完成轮次），仅主控可调用。
-- 名字：小写 kebab-case，建议 `类名-领域`（如 `builder-api`、`reviewer`）；同一创建者下一次性占用、不可复用。
+- 创建与复用：`subagent({name, description, prompt})`（fresh）或 `subagent_fork`（继承已完成轮次），仅主控
+  可调用；名字小写 kebab-case（建议 `类名-领域`），一次性占用、不可复用，后续任务用 `send_message` 唤醒；
+  失败重试换名或新开会话。
 - 顺序：`subagent` → `team_task_create` → **立即** `team_task_update(action:"reassign", owner:"<实例名>", ...)`
-  → `send_message({agent:"<实例名>", message:"task id + 开工任务书"})`。
-- 依赖：带未完成 `blocked_by` 的任务不得立即 reassign；等前置 `complete` 后再指派并唤醒。
-- 等待：`wait_agent` 等自己的下一步输入；任务变更不会唤醒成员，需要对方行动时显式 `send_message`。
-- 复用：同一实例的后续任务用 `send_message`；失败重试换名或新开会话，不重用失败名。
+  → `send_message({agent:"<实例名>", message:"task id + 开工任务书"})`；带未完成 `blocked_by` 的任务不得
+  reassign，等前置 `complete` 后再指派并唤醒。
+- 等待：`wait_agent` 等自己的下一步输入，任务变更不会唤醒成员，需要对方行动时显式 `send_message`。
 - 边界：teammate 不得派生子代理；主控在最终答复前必须等齐必需成员。
 
 ## 3. 任务书模板
@@ -76,8 +74,8 @@ shell 仍可能被 `bash -c` 等动态代码绕过，主控必须在只读成员
 
 - **收敛基线**：核心问题一句话、1–3 条成功判据、允许改动的边界、≥3 条 Non-goals、风险档。
   一页以内；超出边界的问题只登记「发散候选」。
-- **影响面/方案**：只追踪核心问题因果链；按任务复杂度决定是否派 analyst。外部事实、选型与版本兼容性
-  先派 researcher 检索，结论带 URL 与摘录；方案由主控定稿，必要时由 reviewer 评审。
+- **影响面/方案**：只追踪核心问题因果链；按任务复杂度决定是否派 analyst。外部事实与选型按第 0 节派
+  researcher；方案由主控定稿，必要时由 reviewer 评审。
 - **实现**：一个面一个 builder 主责；并行写域互斥；最小 diff；真实工具链验证。
 - **验证**：builder 自测；高风险或关键结论由 verifier 独立复跑并交原始证据。
 - **评审**：reviewer 独立评审，不写代码、不自评；通过才交付。
@@ -105,15 +103,10 @@ reviewer 不改文件；评审记录由主控落盘。被评产物在评审后�
 产物目录为 `<项目根>/<产物目录>/<任务slug>/`：`项目根` = 会话工作目录（cwd），不是 DSH 用户目录、
 也不是系统临时目录；`任务slug` 用本次任务的短横线小写名，由主控在任务书 ⑤ 里给出，全员沿用。
 
-`<产物目录>` 由主控在写任务书前选定，候选只有 `tmp` / `.tmp` / `ignore` / `.ignore` 四个，必须从中选 1 个
-（不得改用其它目录名）。选定顺序：
-
-1. 已被 `.gitignore` 忽略的候选中，优先项目里已存在的，其次按候选顺序；
-2. 没有已忽略的候选：取项目里已存在的候选（都不存在就用 `tmp`），把它补进 `.gitignore`；
-3. 目录不存在就在首次写入前创建；`.gitignore` 不存在就新建。
-
-忽略判定以 `git check-ignore -v <目录>/` 为准；补 `.gitignore` 与建目录属于任务书边界内的改动，须在最终
-报告列出，不得顺手改动目标项目的其它配置。
+`<产物目录>` 由主控在写任务书前选定，候选只有 `tmp` / `.tmp` / `ignore` / `.ignore` 四个，必须选 1 个
+（不得改用其它目录名）。顺序：优先已被 `.gitignore` 忽略的候选中项目里已存在的，其次取已存在的候选
+（都不存在就用 `tmp`）并把它补进 `.gitignore`；目录与 `.gitignore` 不存在时在首次写入前创建/新建。
+忽略判定以 `git check-ignore -v <目录>/` 为准；补忽略行与建目录属于任务书边界内的改动，须在最终报告列出。
 
 ```text
 <项目根>/<产物目录>/<任务slug>/
@@ -128,21 +121,15 @@ reviewer 不改文件；评审记录由主控落盘。被评产物在评审后�
 - 禁止写到项目根之外：用户目录、系统临时目录（`%TEMP%` / `/tmp`）、其它盘符或同级目录都不允许；
   只有人类在当次请求里明确指出路径时才例外。
 - 任务书 ⑤ 与最终 `present` 的路径都必须是项目根内的绝对路径，不要只给相对路径或「临时目录」。
-- 产物目录只放过程产物，通常不纳入版本控制；忽略行只在上述第 2 步需要时补。
-- 目标项目 `AGENTS.md` / `README` 对文档目录有更严格规定时服从项目，但仍不得越过项目根。
-- 历史任务书里的 `<ARTIFACT_DIR>` 占位符，其值即 `<项目根>/<产物目录>/<任务slug>/`。
-- 文件名可以按项目约定调整；目录默认不变，项目有更严格规定时按项目（仍须在项目根内）。
+- 产物目录只放过程产物，通常不纳入版本控制；文件名可按项目约定调整，目录默认不变。
+- 目标项目 `AGENTS.md` 更严格时服从项目（含目录与文件名），但仍不得越过项目根。
 
 ## 7. 人类确认
 
-只有以下情况才打断人类，一次 ≤3 问，附推荐项：
-
-1. 材料歧义：多种解读会改变方案/范围，且代码/文档无法判定。
-2. 破坏性/不可逆：删数据、迁移、破坏性改名、破坏对外契约、权限模型变更。
-3. 对外承诺：客户交付、合规声明、公开发布、合同/价格。
-4. 扩围/降档：超出边界、降低风险档、把非本次范围纳入。
-5. 人类资源：账号、环境、审批、业务优先级。
-6. 人类显式要求确认。
+只有以下情况才打断人类，一次 ≤3 问，附推荐项：① 材料歧义且代码/文档无法判定会改变方案或范围；
+② 破坏性/不可逆（删数据、迁移、破坏性改名、破坏对外契约、权限模型变更）；③ 对外承诺（客户交付、
+合规声明、公开发布、合同/价格）；④ 扩围/降档（超出边界、降低风险档、纳入非本次范围）；⑤ 人类资源
+（账号、环境、审批、业务优先级）；⑥ 人类显式要求确认。
 
 能用代码、文档、日志、既有约定判断的，自行判断并记录依据；不要用「人类没确认」卡常规流程。
 
@@ -158,9 +145,7 @@ reviewer 不改文件；评审记录由主控落盘。被评产物在评审后�
 
 - 不编造、不夸大、不把计划写成已实现；结论必须有真实来源。
 - 改动集必须 ⊆ 任务书边界；界外问题只登记「发散候选」。
-- 不主动提交，除非用户主动授权（推送/PR/打 tag 同理）。
-- 修改文件前先 read；先读后改；最小 diff。
+- 不主动提交，除非用户主动授权（推送/PR/打 tag 同理）；修改文件前先 read；先读后改；最小 diff。
 - 除 `researcher` 外，teammate 不抓取外部网页；researcher 只读公开资料、不执行页面操作。
   teammate 不展示文件卡片、不自行派生子代理；对外动作经主控。
-- 只读类由工具白名单（无 `write`/`edit`/`apply_patch`）与 `tools.guard` shell 守卫双重限制；
-  shell 仍可能被 `bash -c` 等动态代码绕过，主控必须复核 `git status` / `git diff`。
+- 只读类的工具白名单、shell 守卫与绕过风险见第 1 节；主控用 `git status` / `git diff` 复核兜底。
