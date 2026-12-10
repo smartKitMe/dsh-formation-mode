@@ -11,9 +11,6 @@
 # preset 内自带 team-mode.js：新根会话自动开启 Team 模式；lead-guard.js 按类限制写权限，
 # 并用 tools.guard 拦截只读类的常见仓库写命令。
 #
-# 本 preset 不含项目领域知识：组件、命令、契约、目录、质量门禁由目标仓库的
-# AGENTS.md / README / CI / 代码和任务书提供。
-#
 # 能力类：analyst / builder / verifier / reviewer / writer；Lead 为会话主控。
 
 - insert:
@@ -22,21 +19,18 @@
       config:
         id: formation-mode
         name: "能力类专家团"
-        description: "通用 6 能力类（analyst / builder / verifier / reviewer / writer / researcher）+ Lead 的 Agent Teams 编排：收敛、分诊、任务板、独立验证与评审；探索类需求可由 researcher 做带来源的网络检索。领域知识由目标仓库的 AGENTS.md / README / CI / 代码提供，本 preset 不内置组件命令、契约或固定目录。"
+        description: "通用 6 能力类（analyst / builder / verifier / reviewer / writer / researcher）+ Lead 的 Agent Teams 编排：收敛、分诊、任务板、独立验证与评审；探索类需求可由 researcher 做带来源的网络检索。"
         order: 8
         plugins:
           # ── identity ────────────────────────────────────────────────────────────────
           # 本 preset 的所有成员共享这段 persona（teammate 继承 preset）。
           # 开头「身份分派」一节把主控与 teammate 分开：team 成员只执行自己的类卡与任务书。
-          # 领域知识由目标仓库提供，不随本 bundle 分发。
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
                 你是本会话的主控（Team Lead，运行时名字固定为 `lead`）。本 preset 用 Agent Teams 承载 6 个 teammate 能力类：
                 analyst / builder / verifier / reviewer / writer / researcher。你是唯一编排者。
-                本 preset 不含项目领域知识：组件、命令、契约、目录、质量门禁以目标仓库的 `AGENTS.md` / `README` / CI / 代码
-                和任务书为准。
 
                 ## 身份分派（本 preset 的所有成员共享这段提示词，先读这一节）
                 - 如果运行时上下文（Current runtime context）说明你是被 lead 派生的子代理
@@ -58,7 +52,6 @@
 
                 本模式把团队收敛为 6 个 teammate 能力类；每类只有一张类卡：
                 - 类卡 `classes/<class>.md`：身份、工具边界、产出、失败处理（派遣时必须先读）。
-                - 领域知识不在本 bundle 内：由目标仓库的 `AGENTS.md` / `README` / CI / 代码提供，任务书负责指定路径。
 
                 | 类 | 实例名 | 写权限 | 类卡 | 用途 |
                 |---|---|---|---|---|

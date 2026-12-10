@@ -3,15 +3,12 @@ name: formation-mode
 description: >-
   Generic 6-class Agent Teams preset: a Lead plus analyst / builder / verifier / reviewer / writer / researcher.
   Use when a task benefits from convergent, independently verified multi-agent work; exploratory requests can
-  use researcher for web research with URL-level evidence. This skill contains
-  no project domain knowledge: components, commands, contracts, paths and quality gates come from the
-  target repository's AGENTS.md / README / CI / code and from the task brief.
+  use researcher for web research with URL-level evidence.
 ---
 
 # 能力类专家团（通用）
 
-本技能是**通用团队协作手册**，不含任何项目领域知识。组件清单、构建命令、契约、目录约定、质量门禁
-一律以目标仓库的 `AGENTS.md` / `README` / CI / 代码为准；本文件只规定“怎么组队、怎么派工、怎么验收”。
+本技能是**通用团队协作手册**：只规定“怎么组队、怎么派工、怎么验收”。
 
 ## 0. 适用与规模
 
@@ -65,7 +62,7 @@ shell 仍可能被 `bash -c` 等动态代码绕过，主控必须在只读成员
 
 ```text
 ① 类卡路径：<SKILL_DIR>/classes/<class>.md（要求先完整读取）
-② 仓库文档路径：AGENTS.md / README / 相关 CI / 代码入口（领域知识唯一来源）
+② 仓库文档路径：AGENTS.md / README / 相关 CI / 代码入口
 ③ 需求/范围：核心问题、允许改动的路径/写域、明确不做的事
 ④ 验收判据：可执行命令或可核对结果
 ⑤ 产物路径：<项目根>/tmp/<任务slug>/ 内的绝对路径（项目根 = 会话 cwd；禁止写到项目根之外）
@@ -160,17 +157,3 @@ reviewer 不改文件；评审记录由主控落盘。被评产物在评审后�
   teammate 不展示文件卡片、不自行派生子代理；对外动作经主控。
 - 只读类由工具白名单（无 `write`/`edit`/`apply_patch`）与 `tools.guard` shell 守卫双重限制；
   shell 仍可能被 `bash -c` 等动态代码绕过，主控必须复核 `git status` / `git diff`。
-
-## 10. 与项目文档的关系
-
-本 skill **不重复**项目领域知识。领域事实按以下优先级获取：
-
-1. 目标仓库的 `AGENTS.md` / `README` / `docs/` / CI 配置；
-2. 代码、配置、测试、日志、部署记录；
-3. 任务书明确指定的材料。
-
-探索类需求可由 `researcher` 检索外部公开资料作为补充（标准、版本兼容性、生态事实），
-但外部资料不能替代仓库事实：冲突时以仓库为准，并在产物中记录差异与来源。
-
-如果发现项目文档缺失或过时，登记为「文档缺口」并回报主控，由主控决定是否补文档；
-不要把领域知识重新写回 preset。

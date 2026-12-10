@@ -1,11 +1,8 @@
 # formation-mode（通用 6 能力类 Agent Teams preset）
 
 一个 **DSH bundle**：把 Agent Teams 收敛成 6 个 teammate 能力类 + Lead，用于通用多智能体协作。
-本 preset **不内置项目领域知识**：组件、命令、契约、目录、质量门禁由目标仓库的
-`AGENTS.md` / `README` / CI / 代码和任务书提供；探索类需求可由 `researcher` 检索外部公开资料补充。
 
 > `formation-mode` 是包名与 preset id；界面显示名为「能力类专家团」。
-> 它不是领域组件专家团：没有组件清单、没有角色卡、没有客户文档模板、没有领域目录预设；
 > agent 产物统一落在项目根的 `tmp/<任务slug>/`（见第 6 节）。
 
 ## 1. 它做什么
@@ -71,17 +68,7 @@ node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @smartk
 5. 产物路径：`<项目根>/tmp/<任务slug>/` 内的绝对路径（项目根 = 会话 cwd；禁止写到项目根之外）。
 6. 回报方式：`send_message({agent:"lead", ...})`；只读类只回报结论、由主控落盘；verifier 可写 `<项目根>/tmp/<任务slug>/` 证据目录。
 
-## 6. 领域知识放哪里
-
-本 preset 不含领域知识。按以下优先级取事实：
-
-1. 目标仓库的 `AGENTS.md` / `README` / `docs/` / CI 配置；
-2. 代码、配置、测试、日志、部署记录；
-3. 任务书明确指定的材料。
-
-如果项目文档缺失或过时，由主控登记「文档缺口」并交人类决定是否补文档；**不要**把领域知识重新写回 preset。
-
-### 产物目录
+## 6. 产物目录
 
 agent 产物固定写到 `<项目根>/tmp/<任务slug>/`：`项目根` = 会话工作目录（cwd），不是 DSH 用户目录、
 也不是系统临时目录；`任务slug` 由主控在任务书里给出。不得写到项目根之外（用户目录、`%TEMP%` / `/tmp`、
@@ -98,7 +85,7 @@ formation-mode/
 ├── lead-guard.js              # 按能力类限制写权限 + shell 写命令守卫
 ├── team-mode.js               # 本 preset 新根会话自动开启 Team 模式
 ├── skills/formation-mode/
-│   ├── SKILL.md               # 通用团队协作手册（无领域知识）
+│   ├── SKILL.md               # 通用团队协作手册
 │   └── classes/*.md           # 7 张类卡（lead/analyst/builder/verifier/reviewer/writer/researcher）
 ├── tests/                     # 能力类解析、守卫、Team 模式与配置一致性单测（源码仓库，不随 npm 包发布）
 └── README.md                  # 本文件
