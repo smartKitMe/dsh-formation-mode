@@ -17,8 +17,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: formation-mode
-        name: "能力类专家团"
-        description: "通用 5 能力类（analyst / builder / verifier / reviewer / researcher）+ Lead 的 Agent Teams 编排：收敛、分诊、任务板、独立验证与评审；文档交付由 builder 文档模式承接、专业标准写在任务书；探索类需求可由 researcher 做带来源的网络检索。"
+        name: "循名责实"
+        description: "主控 + 五名专精角色（分析 / 构建 / 验证 / 评审 / 调研）按同一份任务书协作：收敛基线、分头取证与实现、独立验证与评审后交付，结论必须对得上真实证据。适合多步或高风险改动。"
         order: 8
         plugins:
           # ── identity ────────────────────────────────────────────────────────────────

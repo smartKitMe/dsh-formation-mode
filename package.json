@@ -1,7 +1,7 @@
 {
   "name": "@liuzm-key/formation-mode",
-  "version": "3.2.1",
-  "description": "通用 5 能力类 Agent Teams preset（Lead + analyst/builder/verifier/reviewer/researcher；文档交付由 builder 文档模式承接）",
+  "version": "3.2.2",
+  "description": "DSH Agent Teams preset（循名责实）：Lead + analyst / builder / verifier / reviewer / researcher 共享任务板分工协作，独立验证与评审后交付。",
   "type": "module",
   "license": "MIT",
   "repository": {

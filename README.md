@@ -2,7 +2,7 @@
 
 一个 **DSH bundle**：把 Agent Teams 收敛成 5 个 teammate 能力类 + Lead，用于通用多智能体协作。
 
-> 包名 `@liuzm-key/formation-mode`，preset id 为 `formation-mode`；界面显示名为「能力类专家团」。
+> 包名 `@liuzm-key/formation-mode`，preset id 为 `formation-mode`；界面显示名为「循名责实」。
 > agent 产物统一落在项目根的 `<产物目录>/<任务slug>/`（`产物目录` 按第 6 节选定）。
 
 ## 1. 它做什么
@@ -48,7 +48,7 @@ cd /path/to/deepseek-harness
 node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @liuzm-key/formation-mode
 ```
 
-安装后重启 DSH（bundle 成员变更不热加载），新建会话，在推理模式选择器里选「能力类专家团」。
+安装后重启 DSH（bundle 成员变更不热加载），新建会话，在推理模式选择器里选「循名责实」。
 
 ## 4. 使用
 
@@ -101,7 +101,7 @@ formation-mode/
 ## 8. 兼容与迁移
 
 - **包名/preset id**：`@liuzm-key/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
-  显示名为「能力类专家团」。
+  显示名为「循名责实」。
 - **发布来源**：npm 官方仓库（`https://registry.npmjs.org`）是唯一来源；GitHub Packages 上的旧包
   `@smartkitme/formation-mode` 已停止发布并计划删除，旧安装请卸载后改用新包名。
 - **旧岗位名**：v2 起不再保留映射；旧任务书/旧会话请改用类实例名
@@ -114,6 +114,8 @@ formation-mode/
   `@deepseek-ai/dsh-experimental-*` 行，需手工删除（用户层补丁最后写入，bundle 无法覆盖）。
 - **DSH 版本**：要求 `^0.2.2-rc.5`；更早的 0.2.2 rc 版本未验证（Team 模式与 subagent 化 teammate 依赖其运行时）。
 - **版本**：
+  - 3.2.2：preset 展示名由「能力类专家团」改为「循名责实」，描述改为面向使用者的流程说明（内部术语与次要特性不再占主句）；
+    同步 README 与 SKILL 标题；无行为变更。
   - 3.2.1：许可证由 `UNLICENSED` 改为 MIT（新增 `LICENSE` 文件，`package.json` 的 `license` 同步），无行为变更。
   - 3.2.0：精简常驻提示词与团队手册。persona 去掉与手册重复的类表与任务板时序（4.3k→2.7k 字符）、SKILL 删 4 处
     自重复并把人类确认/失败处理收敛为指针、lead 类卡规则去重、删除等于 DSH 默认值的压缩配置、plan-mode 文案
@@ -145,7 +147,7 @@ ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@liuzm-key/formation-mode/skills/f
 
 重启 DSH、新建会话后：
 
-1. 选「能力类专家团」；模型菜单显示 Team 模式已开启。
+1. 选「循名责实」；模型菜单显示 Team 模式已开启。
 2. `list_agents({})` 只看到 `lead`。
 3. 让主控 `subagent({name:"builder-api", ...})` → 再 `list_agents` 应看到该成员。
 4. 让主控 `team_task_create` / reassign 给 `builder-api`，验证任务板。

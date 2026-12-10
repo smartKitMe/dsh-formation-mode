@@ -6,7 +6,7 @@ description: >-
   convergent, independently verified multi-agent work; exploratory requests can use researcher.
 ---
 
-# 能力类专家团（通用）
+# 循名责实（通用团队协作手册）
 
 本技能是**通用团队协作手册**：只规定“怎么组队、怎么派工、怎么验收”。
 
