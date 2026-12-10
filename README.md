@@ -35,7 +35,7 @@ git 提交/推送、重定向写文件、安装依赖等常见写操作会被拒
 ## 3. 安装
 
 前置条件：DSH `^0.2.2-rc.5`；profile 已装 `@deepseek-ai/dsh-base`（提供 Agent Teams 的持久会话存储与 `spawn` / `fork` provider）；
-`pnpm` 可用。包已发布到 npm 官方仓库（`https://registry.npmjs.org`），公开可装、无需认证。
+`pnpm` 可用。包只在 npm 官方仓库（`https://registry.npmjs.org`）发布，公开可装、无需认证。
 
 ```bash
 dsh plugin --profile <PROFILE> add @liuzm-key/formation-mode
@@ -101,6 +101,8 @@ formation-mode/
 
 - **包名/preset id**：`@liuzm-key/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
   显示名为「能力类专家团」。
+- **发布来源**：npm 官方仓库（`https://registry.npmjs.org`）是唯一来源；GitHub Packages 上的旧包
+  `@smartkitme/formation-mode` 已停止发布并计划删除，旧安装请卸载后改用新包名。
 - **旧岗位名**：v2 起不再保留映射；旧任务书/旧会话请改用类实例名
   （`analyst-*` / `builder-*` / `builder-docs-*` / `verifier` / `reviewer*` / `researcher-*`）。
   v3 起 `writer` 并入 builder 的文档模式，改用 `builder-docs-<domain>`。
