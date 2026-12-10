@@ -25,7 +25,6 @@ const shippedFiles = [
   'skills/formation-mode/classes/researcher.md',
   'skills/formation-mode/classes/reviewer.md',
   'skills/formation-mode/classes/verifier.md',
-  'skills/formation-mode/classes/writer.md',
 ]
 
 const read = path => readFile(new URL(path, root), 'utf8')
@@ -68,7 +67,7 @@ test('类卡与 persona / SKILL / README 的类表一致', async () => {
     readdir(new URL('skills/formation-mode/classes/', root)),
   ])
   assert.deepEqual(cards.filter(file => file.endsWith('.md')).sort(), [
-    'analyst.md', 'builder.md', 'lead.md', 'researcher.md', 'reviewer.md', 'verifier.md', 'writer.md',
+    'analyst.md', 'builder.md', 'lead.md', 'researcher.md', 'reviewer.md', 'verifier.md',
   ])
   for (const cls of CLASS_NAMES) {
     for (const [label, text] of [['persona', patch], ['SKILL', skill], ['README', readme]]) {
@@ -76,6 +75,33 @@ test('类卡与 persona / SKILL / README 的类表一致', async () => {
     }
   }
   assert.ok(patch.includes('classes/lead.md'), 'persona 缺少 lead 类卡路径')
+})
+
+test('文档交付并入 builder：writer 类卡移除，专业标准由任务书下发', async () => {
+  await assert.rejects(readFile(new URL('skills/formation-mode/classes/writer.md', root)))
+  const [builder, skill, readme, patch] = await Promise.all([
+    read('skills/formation-mode/classes/builder.md'),
+    read('skills/formation-mode/SKILL.md'),
+    read('README.md'),
+    read('cordis.patch.yml'),
+  ])
+  assert.ok(builder.includes('文档模式'), 'builder 类卡缺少文档模式')
+  assert.ok(builder.includes('不自行推断代码行为'), '文档模式应保留「不自行推断代码行为」硬边界')
+  assert.ok(builder.includes('任务书下发'), '文档模式应写明专业标准由任务书下发')
+  for (const [label, text] of [['SKILL', skill], ['README', readme], ['persona', patch]]) {
+    assert.ok(text.includes('builder-docs-'), `${label} 缺少文档交付实例名 builder-docs-`)
+  }
+})
+
+test('组队规模不设人数配额', async () => {
+  for (const file of ['skills/formation-mode/SKILL.md', 'cordis.patch.yml', 'README.md']) {
+    const text = await read(file)
+    for (const quota of ['建议人数', '同时活跃', '专职领域', '低风险 2 人']) {
+      assert.equal(text.includes(quota), false, `${file} 仍保留人数配额措辞：${quota}`)
+    }
+  }
+  const skill = await read('skills/formation-mode/SKILL.md')
+  assert.ok(skill.includes('不设配额'), 'SKILL 应写明不设人数配额')
 })
 
 test('persona 指向技能手册并保留身份分派', async () => {
@@ -192,7 +218,7 @@ test('类卡把产物/证据路径钉在项目根 tmp 下', async () => {
   for (const rule of ['项目根之外', 'cwd', 'present', '绝对路径']) {
     assert.ok(lead.includes(rule), `lead 类卡缺少规则：${rule}`)
   }
-  for (const card of ['builder.md', 'writer.md', 'verifier.md']) {
+  for (const card of ['builder.md', 'verifier.md']) {
     const text = await read(`skills/formation-mode/classes/${card}`)
     assert.ok(text.includes(ARTIFACT_TEMPLATE), `${card} 缺少固定产物目录`)
   }

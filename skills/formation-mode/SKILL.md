@@ -1,7 +1,8 @@
 ---
 name: formation-mode
 description: >-
-  Generic 6-class Agent Teams preset: a Lead plus analyst / builder / verifier / reviewer / writer / researcher.
+  Generic 5-class Agent Teams preset: a Lead plus analyst / builder / verifier / reviewer / researcher;
+  document delivery is covered by builder's doc mode (`builder-docs-<domain>`).
   Use when a task benefits from convergent, independently verified multi-agent work; exploratory requests can
   use researcher for web research with URL-level evidence.
 ---
@@ -10,37 +11,30 @@ description: >-
 
 本技能是**通用团队协作手册**：只规定“怎么组队、怎么派工、怎么验收”。
 
-## 0. 适用与规模
+## 0. 适用与组队
 
 先用最轻的方案：单 agent 能完成就不组队；需要独立并行、独立验证或独立评审时才组队。
-
-| 风险档 | 典型任务 | 建议人数 |
-|---|---|---|
-| 低（T0） | 现象明确、单点修复、不改契约 | 2：builder + reviewer；Lead 可兼分析 |
-| 中（T1） | 改变用户可见行为、无契约破坏 | 3–4：analyst（可选）+ builder(s) + reviewer |
-| 高（T2） | 契约/跨组件/不可逆/高风险 | 4–5：analyst + verifier + builder(s) + reviewer |
-
-同时活跃 teammate **≤5**；更多成员分批/顺序。未匹配到专职领域的实现工作由 `builder` 承接，
-不需要为每个组件预置角色。
+分诊按影响面定低 / 中 / 高风险（低：单点、不改契约；中：改用户可见行为；高：契约、跨组件或不可逆）；
+人数与验证强度随任务复杂度自定，不设配额。
 
 **探索类需求**（外部事实、技术选型、标准与版本兼容性、生态对比）：先派 `researcher-<主题>` 做网络检索，
 拿到带 URL、原文摘录与访问时间的结论后再收敛方案。researcher 只读、不改仓库；外部资料不能替代仓库事实，
 冲突时以仓库 `AGENTS.md` / `README` / CI / 代码为准并记录差异。
 
-## 1. 六个 teammate 能力类
+## 1. 五个 teammate 能力类
 
 | 类 | 实例名 | 写权限 | 类卡 | 用途 |
 |---|---|---|---|---|
 | Lead | `lead`（本会话） | 工件 | `classes/lead.md` | 收敛、分诊、路由、任务板、集成、验收 |
 | Analyst | `analyst-impact` / `analyst-contract` / `analyst-boundary` | **否** | `classes/analyst.md` | 只读调查：影响面/契约/风险/边界 |
-| Builder | `builder-<domain>` | 是（仅任务书写域） | `classes/builder.md` | 领域实现、测试、证据 |
+| Builder | `builder-<domain>` / `builder-docs-<domain>` | 是（仅任务书写域） | `classes/builder.md` | 领域实现、测试、证据；文档交付走内置文档模式 |
 | Verifier | `verifier` | **否** | `classes/verifier.md` | 只读取证：跑命令、收退出码/输出 |
 | Reviewer | `reviewer` / `reviewer-retro` | **否** | `classes/reviewer.md` | 独立评审；复盘模式 |
-| Writer | `writer` | 是（仅任务书指定文档） | `classes/writer.md` | 把已核实事实写成文档/报告 |
 | Researcher | `researcher-<主题>` | **否** | `classes/researcher.md` | 只读检索外部公开资料：结论带 URL/摘录/访问时间 |
 
-权限由 `lead-guard.js` 按名字第一段判定：`builder` / `writer` 可写；`analyst` / `verifier` / `reviewer` /
-`researcher` 只读；未知类 fail-closed。v2 不再保留旧岗位名映射，旧任务书请改用类实例名。
+权限由 `lead-guard.js` 按名字第一段判定：`builder` 可写（含 `builder-docs-*`）；`analyst` / `verifier` /
+`reviewer` / `researcher` 只读；未知类 fail-closed。v2 起不再保留旧岗位名映射；v3 起 `writer` 类并入
+builder 的文档模式，旧任务书请改用 `builder-docs-<domain>`，否则按未知类 fail-closed 为只读。
 只读类除工具白名单外，还由 `tools.guard` 拦截常见仓库写命令（git 提交/推送、重定向写文件、安装依赖等）；
 只有 `researcher` 额外拿到 `web_search` / `web_fetch`，其它 teammate 调用网页工具会被拒绝。
 shell 仍可能被 `bash -c` 等动态代码绕过，主控必须在只读成员返回后复核 `git status` / `git diff`。
@@ -70,6 +64,9 @@ shell 仍可能被 `bash -c` 等动态代码绕过，主控必须在只读成员
 ```
 
 范围必须能机械核对（路径/glob）；「相关文件」这类描述不接受。
+
+文档交付（实例名 `builder-docs-<domain>`）的专业标准写在任务书 ③④：受众、模板、覆盖表、证据索引、
+编号与脱敏要求及验收判据；类卡只保留「只写指定文档、不改产品代码、不自行推断代码行为」的硬边界。
 
 ## 4. 工作流
 

@@ -2,15 +2,15 @@
  * formation-mode 的能力类写权限守卫（Cordis 插件，随 preset 装载）。
  *
  * 0.2.2 起 teammate 就是普通 subagent，Teams 本身没有 per-role `toolFilter`。
- * 本插件按「6 个能力类」判定权限：
+ * 本插件按「5 个能力类」判定权限：
  *
  *   analyst / verifier / reviewer / researcher  → 只读（无 write/edit/apply_patch）
  *   researcher                                 → 只读 + 网页工具（web_search / web_fetch）
- *   builder / writer                           → 可写（仅任务书指定写域）
+ *   builder（含 builder-docs-*）                → 可写（仅任务书指定写域；文档交付走文档模式）
  *   未知类 / 未知名字                           → 只读 fail-closed
  *
- * 类名取自 subagent 名字的第一段：`analyst-*`→analyst、`builder-*`→builder、
- * `verifier`→verifier、`reviewer*`→reviewer、`writer`→writer、`researcher*`→researcher。
+ * 类名取自 subagent 名字的第一段：`analyst-*`→analyst、`builder-*`→builder（含 `builder-docs-*`）、
+ * `verifier`→verifier、`reviewer*`→reviewer、`researcher*`→researcher。
  * 名字来自 subagent catalog（`ctx.subagents.namesOf(agent)`），不是提示词；
  * 改名或伪造身份都不生效。
  *
@@ -47,11 +47,11 @@ export const inject = ['agents', 'subagents', 'tools']
 /** 本守卫只判定本 preset 的会话（事件是全进程广播的，别的 preset 的子代理不能碰）。 */
 const PRESET_ID = 'formation-mode'
 
-/** 六个 teammate 能力类。 */
-export const CLASS_NAMES = Object.freeze(['analyst', 'builder', 'verifier', 'reviewer', 'writer', 'researcher'])
+/** 五个 teammate 能力类。文档交付并入 builder 的文档模式，不再单列 writer。 */
+export const CLASS_NAMES = Object.freeze(['analyst', 'builder', 'verifier', 'reviewer', 'researcher'])
 
 /** 可写类：只受任务书写域约束，不做工具限制。 */
-export const WRITE_CLASSES = Object.freeze(['builder', 'writer'])
+export const WRITE_CLASSES = Object.freeze(['builder'])
 
 /** 只读类：禁用 write/edit/apply_patch，并由 shell 守卫拦截仓库写命令。 */
 export const READ_ONLY_CLASSES = Object.freeze(['analyst', 'verifier', 'reviewer', 'researcher'])
@@ -96,7 +96,7 @@ export function classOf(agentName) {
 }
 
 /**
- * 名字是否属于可写类（builder / writer）。
+ * 名字是否属于可写类（builder，含 builder-docs-*）。
  *
  * @param agentName - 子代理名字。
  * @returns 可写时为 true；未知/只读为 false。
@@ -308,7 +308,7 @@ export function createGuard(ctx) {
       const toolDenial = teammateToolDenial(exec.name, cls)
       if (toolDenial !== undefined) return toolDenial
       if (exec.name !== 'bash' && exec.name !== 'pwsh') return undefined
-      // builder / writer 只受任务书写域约束，不做 shell 限制。
+      // builder（含文档模式）只受任务书写域约束，不做 shell 限制。
       if (cls !== undefined && WRITE_CLASSES.includes(cls)) return undefined
       const args = exec.arguments
       const command = typeof args === 'object' && args !== null

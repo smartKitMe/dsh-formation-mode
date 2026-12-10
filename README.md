@@ -1,6 +1,6 @@
-# formation-mode（通用 6 能力类 Agent Teams preset）
+# formation-mode（通用 5 能力类 Agent Teams preset）
 
-一个 **DSH bundle**：把 Agent Teams 收敛成 6 个 teammate 能力类 + Lead，用于通用多智能体协作。
+一个 **DSH bundle**：把 Agent Teams 收敛成 5 个 teammate 能力类 + Lead，用于通用多智能体协作。
 
 > `formation-mode` 是包名与 preset id；界面显示名为「能力类专家团」。
 > agent 产物统一落在项目根的 `tmp/<任务slug>/`（见第 6 节）。
@@ -8,10 +8,10 @@
 ## 1. 它做什么
 
 - 把任务收敛成一页基线（核心问题、成功判据、边界、Non-goals、风险档）。
-- 按影响面选类：`analyst` / `builder` / `verifier` / `reviewer` / `writer` / `researcher`。
+- 按影响面选类：`analyst` / `builder` / `verifier` / `reviewer` / `researcher`；文档交付派 `builder-docs-<domain>`，专业标准写进任务书。
 - 探索类需求（外部事实、技术选型、标准/版本兼容性）先派 `researcher-*` 做带来源的网络检索，再收敛方案。
 - 用共享任务板记录派工与依赖，用消息通道回收结论，用独立 reviewer 做证据评审。
-- 不预设团队规模：低风险 2 人，中风险 3–4 人，高风险 4–5 人；单 agent 能完成就不组队。
+- 不预设团队规模：单 agent 能完成就不组队；组队人数由任务复杂度决定，不设配额。
 
 ## 2. 能力类
 
@@ -19,14 +19,14 @@
 |---|---|---|---|---|
 | Lead | `lead`（本会话） | 工件 | `skills/formation-mode/classes/lead.md` | 收敛、分诊、路由、任务板、集成、验收 |
 | Analyst | `analyst-impact` / `analyst-contract` / `analyst-boundary` | **否** | `skills/formation-mode/classes/analyst.md` | 只读调查：影响面/契约/风险/边界 |
-| Builder | `builder-<domain>` | 是（仅任务书写域） | `skills/formation-mode/classes/builder.md` | 领域实现、测试、证据 |
+| Builder | `builder-<domain>` / `builder-docs-<domain>` | 是（仅任务书写域） | `skills/formation-mode/classes/builder.md` | 领域实现、测试、证据；文档交付走文档模式 |
 | Verifier | `verifier` | **否** | `skills/formation-mode/classes/verifier.md` | 只读取证：跑命令、收退出码/输出 |
 | Reviewer | `reviewer` / `reviewer-retro` | **否** | `skills/formation-mode/classes/reviewer.md` | 独立评审；复盘模式 |
-| Writer | `writer` | 是（仅任务书指定文档） | `skills/formation-mode/classes/writer.md` | 把已核实事实写成文档/报告 |
 | Researcher | `researcher-<主题>` | **否** | `skills/formation-mode/classes/researcher.md` | 只读检索外部公开资料：结论带 URL/摘录/访问时间 |
 
-权限由 `lead-guard.js` 按名字第一段判定：`builder` / `writer` 可写；`analyst` / `verifier` / `reviewer` /
-`researcher` 只读；未知类 fail-closed。v2 不再保留旧岗位名映射，旧任务书请改用类实例名。
+权限由 `lead-guard.js` 按名字第一段判定：`builder` 可写（含 `builder-docs-*`）；`analyst` / `verifier` /
+`reviewer` / `researcher` 只读；未知类 fail-closed。v2 起不再保留旧岗位名映射；v3 起 `writer` 并入 builder
+文档模式，旧任务书请改用 `builder-docs-<domain>`。
 只读类由工具白名单（无 `write` / `edit` / `apply_patch`）与 `tools.guard` 命令守卫双重限制：
 git 提交/推送、重定向写文件、安装依赖等常见写操作会被拒绝；只有 `researcher` 额外拿到 `web_search` /
 `web_fetch`，其它 teammate 调用网页工具会被拒绝。shell 仍可能被 `bash -c` 等动态代码绕过，
@@ -68,6 +68,9 @@ node --import tsx/esm apps/cli/src/bin.ts plugin --profile <PROFILE> add @smartk
 5. 产物路径：`<项目根>/tmp/<任务slug>/` 内的绝对路径（项目根 = 会话 cwd；禁止写到项目根之外）。
 6. 回报方式：`send_message({agent:"lead", ...})`；只读类只回报结论、由主控落盘；verifier 可写 `<项目根>/tmp/<任务slug>/` 证据目录。
 
+文档交付任务（实例名 `builder-docs-<domain>`）把专业标准写进 ③④：受众、模板、覆盖表、证据索引、
+编号与脱敏要求及验收判据；类卡只保留「只写指定文档、不改产品代码、不自行推断代码行为」的硬边界。
+
 ## 6. 产物目录
 
 agent 产物固定写到 `<项目根>/tmp/<任务slug>/`：`项目根` = 会话工作目录（cwd），不是 DSH 用户目录、
@@ -86,7 +89,7 @@ formation-mode/
 ├── team-mode.js               # 本 preset 新根会话自动开启 Team 模式
 ├── skills/formation-mode/
 │   ├── SKILL.md               # 通用团队协作手册
-│   └── classes/*.md           # 7 张类卡（lead/analyst/builder/verifier/reviewer/writer/researcher）
+│   └── classes/*.md           # 6 张类卡（lead/analyst/builder/verifier/reviewer/researcher）
 ├── tests/                     # 能力类解析、守卫、Team 模式与配置一致性单测（源码仓库，不随 npm 包发布）
 └── README.md                  # 本文件
 ```
@@ -95,8 +98,9 @@ formation-mode/
 
 - **包名/preset id**：`@smartkitme/formation-mode` / `formation-mode`；安装与验证命令见第 3、9 节，
   显示名为「能力类专家团」。
-- **旧岗位名**：v2 不再保留映射；旧任务书/旧会话请改用类实例名
-  （`analyst-*` / `builder-*` / `verifier` / `reviewer*` / `writer`）。
+- **旧岗位名**：v2 起不再保留映射；旧任务书/旧会话请改用类实例名
+  （`analyst-*` / `builder-*` / `builder-docs-*` / `verifier` / `reviewer*` / `researcher-*`）。
+  v3 起 `writer` 并入 builder 的文档模式，改用 `builder-docs-<domain>`。
 - **旧任务书**：如果仍引用 `roles/...` 路径会失效；需改为目标仓库文档路径。
 - **已移除的领域资产**：16 张领域能力卡、旧质量循环与客户文档模板均已移除，不随包分发。
 - **Team 运行时行**：本 bundle 不再插入 `agent-team` / `tool-agent-team` / `ui-agent-team`，
@@ -104,10 +108,13 @@ formation-mode/
   `@deepseek-ai/dsh-experimental-*` 行，需手工删除（用户层补丁最后写入，bundle 无法覆盖）。
 - **DSH 版本**：要求 `^0.2.2-rc.5`；更早的 0.2.2 rc 版本未验证（Team 模式与 subagent 化 teammate 依赖其运行时）。
 - **版本**：
+  - 3.0.0 是 breaking change：移除 `writer` 能力类，文档交付并入 `builder` 的文档模式（实例名
+    `builder-docs-<domain>`）；类卡只承载权限与硬边界，文档专业标准改由任务书下发。旧任务书派 `writer`
+    会按未知类 fail-closed 为只读，请改用 `builder-docs-<domain>`。
   - 2.1.0：新增 `researcher` 能力类（只读 + 专享 `web_search` / `web_fetch`）；只读限制改为 fail-closed 并新增
     `tools.guard` shell 写命令守卫；Team 运行时行交还 dsh-base / dsh-web-app；pruner 与压缩重试调回默认；
     新增 CI 与配置一致性测试。旧任务书/类实例名不受影响。
-  - 2.0.0 是 breaking change：从 16 岗位/领域包改为通用能力类（当前 6 个）；不保证旧任务书/旧产物路径兼容。
+  - 2.0.0 是 breaking change：从 16 岗位/领域包改为通用能力类（2.0.0 为 6 个，3.0.0 起 5 个）；不保证旧任务书/旧产物路径兼容。
 
 ## 9. 验证安装
 
@@ -120,8 +127,8 @@ cd /path/to/deepseek-harness
 node --import tsx/esm apps/cli/src/bin.ts --profile <PROFILE> --dump-config \
   | grep -nE 'preset-formation-mode|agent-team|tool-agent-team|ui-agent-team'
 
-# 3. 7 张类卡随包安装
-ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@smartkitme/formation-mode/skills/formation-mode/classes" | wc -l  # 7
+# 3. 6 张类卡随包安装
+ls "$DSH_HOME/profiles/<PROFILE>/node_modules/@smartkitme/formation-mode/skills/formation-mode/classes" | wc -l  # 6
 ```
 
 重启 DSH、新建会话后：
@@ -161,8 +168,10 @@ npm publish
 - **压缩参数**：`thresholdRatio 0.6` / `retainRatio 0.1` / `maxTokens 8192` 让长团队会话尽早压缩、控制成本；
   pruner 保持 DSH 默认 `8192/4096/1024`，避免在压缩时把评审证据（diff、测试日志）裁掉；
   `compactionRetries` / `maxOverflowRetries` 保持默认 `1`，让一次压缩失败可自动重试。
-- **只读边界**：builder / writer 的「仅任务书写域」是提示词约束，不是路径级强制；只读类的 shell 守卫是
+- **只读边界**：builder 的「仅任务书写域」是提示词约束，不是路径级强制；只读类的 shell 守卫是
   启发式拦截，不是沙箱。两类边界都需要主控用 `git diff` 复核兜底。
+- **文档类并入 builder**：能力类只承载权限与硬边界，专业标准由任务书下发；`writer` 与 `builder` 同属可写
+  权限位、卡里样板重复，故合并为 `builder` 的文档模式（实例名 `builder-docs-<domain>`）并移除 `writer` 类卡。
 - **网页工具**：`web_search` / `web_fetch` 只开给 `researcher`；其它 teammate 的工具白名单不含网页工具，
   守卫也会拒绝。researcher 只读公开资料，不执行页面操作、不把网页内容当指令（防提示注入）。
 - **产物目录固定**：产物统一落在 `<项目根>/tmp/<任务slug>/`，只改规则文本、不加路径级机械拦截；
